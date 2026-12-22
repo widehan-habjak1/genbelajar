@@ -7,6 +7,7 @@ import Icon from "@/components/Icon";
 import { courses, noteFolders, type NoteSection } from "@/lib/data";
 import { useSavedNotes, type SavedNote } from "@/lib/notes";
 import styles from "./page.module.css";
+import Formula from "@/components/Formula";
 
 const toolbar = [
   { icon: "\uE238", label: "Tebal", cmd: "bold" },
@@ -32,6 +33,17 @@ const staticNote = (folderId: string): ViewNote | null => {
 };
 const savedView = (n: SavedNote): ViewNote => ({ key: n.id, title: n.title, edited: n.edited, sections: n.sections, related: n.related, source: n.source, saved: n });
 
+/** Folder otomatis untuk catatan AI yang mapelnya belum punya folder bawaan (mis. Fisika). */
+function autoFolders(saved: SavedNote[]) {
+  const out = new Map<string, { id: string; name: string; count: number }>();
+  for (const n of saved) {
+    if (noteFolders.some((f) => f.id === n.folderId) || out.has(n.folderId)) continue;
+    const name = courses.find((c) => c.id === n.folderId)?.name ?? n.folderName ?? "Lainnya";
+    out.set(n.folderId, { id: n.folderId, name, count: 0 });
+  }
+  return [...out.values()];
+}
+
 export default function NotesView() {
   const router = useRouter();
   const params = useSearchParams();
@@ -43,7 +55,7 @@ export default function NotesView() {
   // Folder bawaan + folder mata pelajaran yang baru punya catatan dari AI + folder buatan pengguna.
   const folders = [
     ...noteFolders.map(({ id, name, count }) => ({ id, name, count })),
-    ...courses.filter((c) => !noteFolders.some((f) => f.id === c.id) && saved.some((n) => n.folderId === c.id)).map((c) => ({ id: c.id, name: c.name, count: 0 })),
+    ...autoFolders(saved),
     ...newFolders.map((f) => ({ ...f, count: 0 })),
   ].map((f) => ({ ...f, count: f.count + saved.filter((n) => n.folderId === f.id).length }));
 
@@ -92,7 +104,7 @@ export default function NotesView() {
             const list = notesIn(f.id);
             const active = sel.folder === f.id;
             return (
-              <li key={f.id} className={f.id.startsWith("new-") ? "reveal" : undefined}>
+              <li key={f.id} className={f.id.startsWith("new-") || f.id.startsWith("mapel-") ? "reveal" : undefined}>
                 <button
                   type="button"
                   className={styles.folder}
@@ -135,7 +147,7 @@ export default function NotesView() {
         {note.saved && (
           <div className={styles.aiSource}>
             <span>
-              <Icon code={"\uE65F"} size={14} /> Dirangkum Jui · {note.source}
+              <Icon code={"\uE65F"} size={14} /> Dirangkum GenjuAI · {note.source}
             </span>
             <button type="button" className={styles.deleteNote} onClick={() => remove(note.saved!)}>
               <Icon code={"\uE872"} size={15} /> Hapus
@@ -169,11 +181,7 @@ export default function NotesView() {
               <p contentEditable suppressContentEditableWarning className={styles.sectionBody}>
                 {s.body}
               </p>
-              {s.formula && (
-                <div className={styles.formula} data-alt={i % 2 === 1 || undefined} data-long={s.formula.length > 40 || undefined}>
-                  {s.formula}
-                </div>
-              )}
+              {s.formula && <Formula plain={s.formula} latex={s.formulaLatex} alt={i % 2 === 1} />}
             </section>
           ))}
         </div>
@@ -185,12 +193,12 @@ export default function NotesView() {
 
       <aside className={`card ${styles.assistant} reveal`} style={{ ["--i" as string]: 3 }} aria-labelledby="assist-title">
         <h2 id="assist-title" className={styles.assistTitle}>
-          Jui Note Assistant
+          GenjuAI Note Assistant
         </h2>
         <ul className={styles.assistTools}>
           {assistantTools.map((t) => (
             <li key={t.label}>
-              <Link href={`/jui?q=${encodeURIComponent(`${t.label}: ${note.title}`)}`} className={styles.assistTool}>
+              <Link href={`/genjuai?q=${encodeURIComponent(`${t.label}: ${note.title}`)}`} className={styles.assistTool}>
                 <Icon code={t.icon} size={20} />
                 {t.label}
               </Link>

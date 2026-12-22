@@ -68,9 +68,9 @@ function Actions({ wide = false }: { wide?: boolean }) {
         )}
       </div>
 
-      <Link href="/jui" className={`btn btn-amber ${styles.jui}`}>
+      <Link href="/genjuai" className={`btn btn-amber ${styles.jui}`}>
         <Icon code={"\uF8EA"} size={20} />
-        Bantuan Jui
+        Tanya GenjuAI
       </Link>
     </div>
   );

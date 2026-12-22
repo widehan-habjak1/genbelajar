@@ -7,7 +7,8 @@ import { useStoredState } from "@/lib/useStoredState";
 /** Catatan yang dibuat AI perangkum di Beranda, disimpan di localStorage. */
 export type SavedNote = {
   id: string;
-  folderId: string; // id mata pelajaran (mtk, bindo, ppkn, agama, bing, info)
+  folderId: string; // id mapel siswa (mtk, bindo, …) atau folder otomatis "mapel-<slug>"
+  folderName?: string; // nama folder untuk mapel di luar daftar siswa, mis. "Fisika"
   title: string;
   edited: string;
   source: string; // mis. "PDF: bab3.pdf", "Tugas: Esai Refleksi Pancasila"
@@ -41,7 +42,7 @@ function readNotes(): SavedNote[] {
   }
 }
 
-/** Ringkasan pendek catatan untuk konteks Jui (judul + subjudul saja). */
+/** Ringkasan pendek catatan untuk konteks GenjuAI (judul + subjudul saja). */
 export function notesDigest(notes: SavedNote[]) {
   return notes.slice(0, 12).map((n) => ({ folderId: n.folderId, title: n.title, headings: n.sections.map((s) => s.heading).slice(0, 6) }));
 }

@@ -7,7 +7,7 @@ export const MAX_PDF_TEXT = 100_000;
  * Ambil teks PDF langsung di browser, jadi PDF besar tidak perlu diunggah
  * (body request Vercel dibatasi 4,5 MB). Hasil kosong berarti PDF hasil scan.
  */
-export async function extractPdfText(file: File, maxChars = MAX_PDF_TEXT) {
+export async function extractPdfText(file: File, onPage?: (page: number, total: number) => void, maxChars = MAX_PDF_TEXT) {
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
 
@@ -25,6 +25,7 @@ export async function extractPdfText(file: File, maxChars = MAX_PDF_TEXT) {
       text += `\n--- Halaman ${i} ---\n${line.replace(/[ \t]+/g, " ").trim()}`;
       chars += line.trim().length;
       pages = i;
+      onPage?.(i, totalPages);
     }
   } finally {
     await task.destroy();

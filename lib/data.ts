@@ -95,7 +95,8 @@ export const learningPath = [
   { n: "03", title: "Review jawaban", time: "5 menit" },
 ];
 
-export type NoteSection = { heading: string; body: string; formula?: string };
+/** formula = teks biasa; formulaLatex = versi LaTeX (opsional, ditampilkan dengan KaTeX). */
+export type NoteSection = { heading: string; body: string; formula?: string; formulaLatex?: string };
 export type NoteFolder = { id: string; name: string; count: number; note: { title: string; edited: string; sections: NoteSection[]; related: string[] } };
 
 export const noteFolders: NoteFolder[] = [
@@ -104,8 +105,8 @@ export const noteFolders: NoteFolder[] = [
     note: {
       title: "Persamaan Kuadrat", edited: "Terakhir diedit hari ini · 10:42",
       sections: [
-        { heading: "1. Bentuk umum", body: "Persamaan kuadrat memiliki bentuk ax² + bx + c = 0, dengan a ≠ 0.", formula: "ax² + bx + c = 0" },
-        { heading: "2. Rumus akar-akar", body: "Gunakan rumus kuadrat untuk menentukan nilai x.", formula: "x = (−b ± √(b² − 4ac)) / 2a" },
+        { heading: "1. Bentuk umum", body: "Persamaan kuadrat memiliki bentuk ax² + bx + c = 0, dengan a ≠ 0.", formula: "ax² + bx + c = 0", formulaLatex: "ax^2 + bx + c = 0" },
+        { heading: "2. Rumus akar-akar", body: "Gunakan rumus kuadrat untuk menentukan nilai x.", formula: "x = (−b ± √(b² − 4ac)) / 2a", formulaLatex: "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}" },
       ],
       related: ["Fungsi kuadrat", "Grafik parabola", "Diskriminan"],
     },
@@ -148,7 +149,7 @@ export const noteFolders: NoteFolder[] = [
     note: {
       title: "Diskriminan", edited: "Terakhir diedit 10 Des · 21:03",
       sections: [
-        { heading: "1. Rumus", body: "Diskriminan menentukan jenis akar persamaan kuadrat.", formula: "D = b² − 4ac" },
+        { heading: "1. Rumus", body: "Diskriminan menentukan jenis akar persamaan kuadrat.", formula: "D = b² − 4ac", formulaLatex: "D = b^2 - 4ac" },
       ],
       related: ["Persamaan Kuadrat"],
     },

@@ -2,14 +2,14 @@ import { openai } from "@ai-sdk/openai";
 import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from "ai";
 import { studentContext, type NoteDigest } from "@/lib/studentContext";
 
-// Model OpenAI untuk Jui. Bisa diganti lewat OPENAI_MODEL di .env.local.
+// Model OpenAI untuk GenjuAI · Tanya. Bisa diganti lewat OPENAI_MODEL di .env.local.
 const MODEL = process.env.OPENAI_MODEL ?? "gpt-6.3-astra";
 
 const MAX_MESSAGES = 30;
 const MAX_CHARS = 4000;
 const MAX_NOTES = 12;
 
-const rules = `Kamu adalah Jui, tutor belajar di aplikasi GenBelajar. Tugasmu menjawab dan membahas pertanyaan siswa tentang mata pelajaran sekolahnya.
+const rules = `Kamu adalah GenjuAI (mode Tanya), tutor belajar di aplikasi GenBelajar. Tugasmu menjawab dan membahas pertanyaan siswa tentang mata pelajaran sekolahnya.
 - Pakai konteks siswa di bawah: sesuaikan level penjelasan dengan kelas dan program keahliannya, kaitkan dengan bab yang sedang dipelajari, tugas, ujian terdekat, dan catatannya bila relevan. Jangan menanyakan ulang hal yang sudah ada di konteks (mis. kelas).
 - Kalau siswa menyebut informasi yang berbeda dari konteks (mis. semester), ikuti ucapan siswa.
 - Jawab dalam bahasa Indonesia yang ramah, jelas, dan singkat (maksimal sekitar 150 kata kecuali diminta lebih).

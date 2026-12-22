@@ -1,0 +1,101 @@
+/* Panel proses AI utama di Beranda */
+.panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid #d9e4f2;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(14 41 79 / 0.06);
+  text-align: left;
+  animation: panelIn 0.28s ease-out both;
+}
+
+.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.badge { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--navy); }
+.time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Orb berdenyut: tanda AI sedang bekerja */
+.orb {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), #ffc21b);
+}
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: pulse 1.2s ease-out infinite;
+}
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.step { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); transition: color 0.25s ease-out; }
+.step[data-state="active"] { color: var(--navy); font-weight: 600; }
+.step[data-state="done"] { color: var(--green-text); }
+
+.dot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid #d5dce6;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  transition: background-color 0.25s ease-out, border-color 0.25s ease-out;
+}
+.step[data-state="active"] .dot { border-color: rgb(26 107 176 / 0.25); border-top-color: var(--blue); animation: spin 0.8s linear infinite; }
+.step[data-state="done"] .dot { background: var(--green); border-color: var(--green); animation: pop 0.3s ease-out both; }
+
+.label { min-width: 0; }
+.detail { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Pratinjau catatan yang sedang ditulis */
+.preview {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--bg);
+  animation: panelIn 0.25s ease-out both;
+}
+.previewTitle { font-size: 14px; font-weight: 700; color: var(--navy); line-height: 1.35; }
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--blue);
+  animation: blink 0.9s steps(1) infinite;
+}
+.previewList { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.previewItem { font-size: 12px; color: var(--navy); animation: itemIn 0.3s ease-out both; }
+.skeleton {
+  height: 10px;
+  width: 55%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e4e9f0 0%, #f4f7fa 50%, #e4e9f0 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes panelIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes itemIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { transform: scale(0.6); } to { transform: scale(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.4); opacity: 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .preview, .previewItem, .step[data-state="done"] .dot { animation: none; }
+  .orb::after, .caret, .skeleton { animation: none; }
+  .step[data-state="active"] .dot { animation: none; border-color: var(--blue); }
+  .step, .dot { transition: none; }
+}

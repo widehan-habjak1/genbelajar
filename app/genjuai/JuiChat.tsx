@@ -50,7 +50,7 @@ const starterChats: Chat[] = [
 
 const suggestions = ["Beri contoh soal", "Jelaskan diskriminan", "Buat rangkuman", "Uji pemahamanku"];
 
-const transport = new DefaultChatTransport({ api: "/api/jui" });
+const transport = new DefaultChatTransport({ api: "/api/genjuai" });
 
 // Format ringan: baris baru, judul (#), **tebal**, `kode`, dan daftar. Cukup untuk jawaban Jui tanpa library markdown.
 function inline(line: string): ReactNode[] {
@@ -83,7 +83,7 @@ const textOf = (m: UIMessage) => m.parts.map((p) => (p.type === "text" ? p.text 
 function ChatPane({ chat, onSave }: { chat: Chat; onSave: (id: string, messages: UIMessage[], sentPending: boolean) => void }) {
   const { messages, sendMessage, status, error, regenerate } = useChat({ id: chat.id, messages: chat.messages, transport });
   const { notes } = useSavedNotes();
-  // Catatan siswa (judul + subjudul) ikut dikirim supaya Jui paham konteks belajarnya.
+  // Catatan siswa (judul + subjudul) ikut dikirim supaya GenjuAI paham konteks belajarnya.
   const context = () => ({ body: { notes: notesDigest(notes) } });
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -135,7 +135,7 @@ function ChatPane({ chat, onSave }: { chat: Chat; onSave: (id: string, messages:
           );
         })}
         {status === "submitted" && (
-          <div className={`${styles.juiMsg} ${styles.typing}`} aria-label="Jui sedang mengetik">
+          <div className={`${styles.juiMsg} ${styles.typing}`} aria-label="GenjuAI sedang mengetik">
             <span />
             <span />
             <span />
@@ -143,7 +143,7 @@ function ChatPane({ chat, onSave }: { chat: Chat; onSave: (id: string, messages:
         )}
         {error && (
           <div className={`${styles.juiMsg} ${styles.errorMsg}`} role="alert">
-            <p className={styles.msgText}>Maaf, Jui gagal menjawab. Cek koneksimu lalu coba lagi.</p>
+            <p className={styles.msgText}>Maaf, GenjuAI gagal menjawab. Cek koneksimu lalu coba lagi.</p>
             <button type="button" className={styles.retry} onClick={() => regenerate(context())}>
               <Icon code={"\uE5D5"} size={16} /> Coba lagi
             </button>
@@ -182,6 +182,7 @@ function ChatPane({ chat, onSave }: { chat: Chat; onSave: (id: string, messages:
 }
 
 // Riwayat Jui disimpan di localStorage supaya tidak hilang saat halaman di-refresh.
+// Kunci storage tetap "jui-*" (nama lama) supaya riwayat chat yang sudah ada tidak hilang.
 const CHATS_KEY = "jui-chats";
 const MAX_CHATS = 30;
 const MAX_MESSAGES = 80;
@@ -230,7 +231,7 @@ export default function JuiChat() {
     const chat: Chat = { id: newChatId(), title: q.slice(0, 28), messages: [], pending: q };
     update((cs) => [chat, ...cs]);
     setActiveId(chat.id);
-    router.replace("/jui", { scroll: false });
+    router.replace("/genjuai", { scroll: false });
   }, [q, update, setActiveId, router]);
 
   const save = useCallback(
@@ -292,13 +293,13 @@ export default function JuiChat() {
         </ul>
       </nav>
 
-      <section className={`card ${styles.chat} reveal`} style={{ ["--i" as string]: 2 }} aria-label="Obrolan dengan Jui">
+      <section className={`card ${styles.chat} reveal`} style={{ ["--i" as string]: 2 }} aria-label="Obrolan dengan GenjuAI">
         <header className={styles.chatHead}>
           <span className={styles.juiAvatar}>
             <Icon code={"\uF8EA"} size={25} />
           </span>
           <div>
-            <p className={styles.juiName}>Jui AI</p>
+            <p className={styles.juiName}>GenjuAI · Tanya</p>
             <p className={styles.juiStatus}>Study assistant · Online</p>
           </div>
         </header>
@@ -306,7 +307,7 @@ export default function JuiChat() {
         {/* useChat hanya dibuat di browser, setelah riwayat dari localStorage terbaca. */}
         {hydrated ? <ChatPane key={active.id} chat={active} onSave={save} /> : <div className={styles.messages} />}
 
-        <p className={styles.disclaimer}>Jui dapat membuat kesalahan. Periksa kembali informasi penting.</p>
+        <p className={styles.disclaimer}>GenjuAI dapat membuat kesalahan. Periksa kembali informasi penting.</p>
       </section>
     </div>
   );

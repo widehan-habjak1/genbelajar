@@ -1,0 +1,63 @@
+/* Kotak rumus Catatan Materi: KaTeX + versi teks biasa */
+.box {
+  position: relative;
+  margin-top: 16px;
+  min-height: 70px;
+  border-radius: 11px;
+  background: var(--blue-soft);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 38px 16px 14px;
+}
+.box[data-alt] { background: var(--bg); }
+
+.switch {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.75);
+  border: 1px solid rgb(14 41 79 / 0.12);
+}
+.switch button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out;
+}
+.switch button:hover { color: var(--navy); }
+.switch button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.switch button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+.tex, .plain { max-width: 100%; animation: swap 0.22s ease-out both; }
+.tex { width: 100%; overflow-x: auto; overflow-y: hidden; font-size: 19px; padding: 4px 0; }
+.tex :global(.katex-display) { margin: 0; }
+.plain {
+  font-size: 27px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.box[data-alt] .plain { font-size: 25px; }
+.plain[data-long], .box[data-alt] .plain[data-long] { font-size: 17px; }
+
+@keyframes swap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+  .tex { font-size: 16px; }
+  .plain { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tex, .plain { animation: none; }
+  .switch button { transition: none; }
+}

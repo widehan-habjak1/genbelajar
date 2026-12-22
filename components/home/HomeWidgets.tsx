@@ -7,6 +7,7 @@ import { courses, statusLabel, tasks, type TaskStatus } from "@/lib/data";
 import { useSavedNotes, type SavedNote } from "@/lib/notes";
 import { useStoredState } from "@/lib/useStoredState";
 import styles from "@/app/page.module.css";
+import SummaryProgress, { STEPS, type Progress, type StepId } from "./SummaryProgress";
 
 function greetingFor(hour: number) {
   if (hour < 11) return "Selamat pagi";
@@ -48,8 +49,33 @@ type Status = { kind: "idle" } | { kind: "loading" } | { kind: "done"; note: Sav
 const MAX_PDF = 50 * 1024 * 1024; // dibaca di browser, yang dikirim cuma teksnya
 const MAX_PDF_UPLOAD = 4 * 1024 * 1024; // PDF hasil scan dikirim utuh; batas body Vercel 4,5 MB
 const MIN_PDF_TEXT = 200;
-const folderName = (id: string) => courses.find((c) => c.id === id)?.name ?? "Lainnya";
+const folderName = (n: SavedNote) => courses.find((c) => c.id === n.folderId)?.name ?? n.folderName ?? "Lainnya";
 const newNoteId = () => `ai-${Date.now().toString(36)}`;
+const nowMs = () => Date.now();
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+type StreamEvent =
+  | { t: "stage"; stage: "search" | "write" }
+  | { t: "partial"; title: string; headings: string[] }
+  | { t: "done"; note: Omit<SavedNote, "id" | "edited"> }
+  | { t: "error"; error: string };
+
+/** Baca respons NDJSON /api/rangkum baris per baris. */
+async function* readEvents(res: Response): AsyncGenerator<StreamEvent> {
+  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += value;
+    let nl: number;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (line) yield JSON.parse(line) as StreamEvent;
+    }
+  }
+}
 const timeNow = () => new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" }).format(new Date());
 
 /**
@@ -64,6 +90,8 @@ export function SummaryPrompt() {
   const [taskId, setTaskId] = useState<string | null>(null);
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [runMode, setRunMode] = useState<Mode>("teks");
   const fileRef = useRef<HTMLInputElement>(null);
   const urlRef = useRef<HTMLInputElement>(null);
   const loading = status.kind === "loading";
@@ -110,11 +138,15 @@ export function SummaryPrompt() {
     if (task) body.set("taskId", task.id);
     if (mode === "youtube") body.set("url", url.trim());
 
+    const steps = STEPS[mode];
+    const go = (step: StepId) => setProgress((p) => (p && steps.indexOf(step) > steps.indexOf(p.step) ? { ...p, step } : p));
+    setRunMode(mode);
+    setProgress({ step: steps[0], startedAt: nowMs(), title: "", headings: [] });
     setStatus({ kind: "loading" });
     try {
       if (file) {
         const { extractPdfText } = await import("@/lib/pdfText");
-        const pdf = await extractPdfText(file).catch(() => null);
+        const pdf = await extractPdfText(file, (page, total) => setProgress((p) => (p ? { ...p, pdf: { page, total } } : p))).catch(() => null);
         if (pdf && pdf.chars >= MIN_PDF_TEXT) {
           body.set("pdfText", pdf.text);
           body.set("fileName", file.name);
@@ -125,16 +157,31 @@ export function SummaryPrompt() {
           throw new Error("PDF ini sepertinya hasil scan (tanpa teks) dan lebih dari 4 MB. Kompres dulu atau pakai PDF yang teksnya bisa diblok.");
         }
       }
+      if (mode === "pdf") go("analyze");
       const res = await fetch("/api/rangkum", { method: "POST", body });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Gagal merangkum materi.");
-      const note: SavedNote = { ...data.note, id: newNoteId(), edited: `Dibuat Jui · hari ini ${timeNow()}` };
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error ?? "Gagal merangkum materi.");
+      }
+      let result: Omit<SavedNote, "id" | "edited"> | null = null;
+      for await (const ev of readEvents(res)) {
+        if (ev.t === "stage") go(ev.stage);
+        else if (ev.t === "partial") setProgress((p) => (p ? { ...p, step: "write", title: ev.title, headings: ev.headings } : p));
+        else if (ev.t === "done") result = ev.note;
+        else throw new Error(ev.error);
+      }
+      if (!result) throw new Error("Gagal merangkum materi. Coba lagi sebentar lagi.");
+      go("save");
+      const note: SavedNote = { ...result, id: newNoteId(), edited: `Dibuat GenjuAI · hari ini ${timeNow()}` };
       addNote(note);
+      await wait(450); // biar langkah "Menyimpan" sempat terlihat selesai
       setStatus({ kind: "done", note });
       setText("");
       clear();
     } catch (err) {
       setStatus({ kind: "error", message: err instanceof Error ? err.message : "Gagal merangkum materi." });
+    } finally {
+      setProgress(null);
     }
   };
 
@@ -239,11 +286,7 @@ export function SummaryPrompt() {
       </form>
 
       <div aria-live="polite">
-        {status.kind === "loading" && (
-          <p className={styles.promptStatus}>
-            Jui sedang merangkum{mode === "youtube" ? " video" : mode === "pdf" ? " PDF" : ""}… biasanya 10–30 detik.
-          </p>
-        )}
+        {status.kind === "loading" && progress && <SummaryProgress mode={runMode} progress={progress} />}
         {status.kind === "error" && (
           <p className={`${styles.promptStatus} ${styles.promptError}`} role="alert">
             {status.message}
@@ -257,7 +300,7 @@ export function SummaryPrompt() {
             <div className={styles.resultText}>
               <p className={styles.resultTitle}>{status.note.title}</p>
               <p className={styles.resultMeta}>
-                Tersimpan di {folderName(status.note.folderId)} · {status.note.sections.length} bagian
+                Tersimpan di {folderName(status.note)} · {status.note.sections.length} bagian
               </p>
             </div>
             <Link href={`/catatan?note=${status.note.id}`} className={`btn ${styles.resultBtn}`}>
@@ -312,22 +355,22 @@ export function TodoPanel() {
   );
 }
 
-/** Kartu Jui melayang di pojok kanan bawah Beranda (bisa ditutup). */
+/** Kartu GenjuAI melayang di pojok kanan bawah Beranda (bisa ditutup). */
 export function JuiFloat() {
   const [hidden, setHidden] = useStoredState("jui-card-hidden", false);
   if (hidden) return null;
   return (
-    <aside className={styles.juiFloat} aria-label="Bantuan Jui">
-      <button type="button" className={styles.juiClose} onClick={() => setHidden(true)} aria-label="Tutup kartu Jui">
+    <aside className={styles.juiFloat} aria-label="Bantuan GenjuAI">
+      <button type="button" className={styles.juiClose} onClick={() => setHidden(true)} aria-label="Tutup kartu GenjuAI">
         ×
       </button>
       <p className={styles.juiEyebrow}>
-        JUI
+        GENJUAI
         <Image src="/figma/psychology-alt.svg" alt="" width={13} height={13} />
       </p>
       <p className={styles.juiTitle}>Butuh bantuan?</p>
       <p className={styles.juiText}>Tanya materi yang belum kamu pahami.</p>
-      <Link href="/jui" className={`btn ${styles.juiBtn}`}>
+      <Link href="/genjuai" className={`btn ${styles.juiBtn}`}>
         Mulai ngobrol <span className="arrow">→</span>
       </Link>
     </aside>
