@@ -1,0 +1,58 @@
+.tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 292px));
+  gap: 24px;
+  margin-top: 30px;
+  scroll-margin-top: 24px;
+}
+.tool { padding: 18px 18px 14px; min-height: 218px; display: flex; flex-direction: column; }
+.toolArt { width: 68px; height: 68px; border-radius: 16px; transition: transform 300ms var(--ease-out); }
+.tool:hover .toolArt { transform: rotate(-5deg) scale(1.05); }
+.toolTitle { font-size: 15px; font-weight: 600; color: var(--navy); margin-top: 16px; }
+.toolDesc { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.toolCount { font-size: 10px; font-weight: 500; color: var(--tone-text, var(--tone)); margin-top: 8px; }
+.toolBtn { margin-top: auto; height: 26px; padding: 0 12px; border-radius: 8px; font-size: 10px; gap: 4px; }
+
+.path { margin-top: 30px; padding: 20px 24px 24px; min-height: 218px; }
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 350px));
+  gap: 50px;
+}
+.step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 112px;
+  padding: 18px 16px;
+  background: var(--bg);
+  border-radius: 14px;
+  transition: transform 200ms var(--ease-out), background-color 200ms;
+}
+.step:hover { transform: translateY(-3px); background: #eef3f8; }
+.stepNum {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.step[data-current] .stepNum { background: var(--amber); }
+.stepBody { display: flex; flex-direction: column; padding-top: 3px; }
+.stepTitle { font-size: 13px; font-weight: 600; color: var(--navy); }
+.stepTime { font-size: 10px; color: var(--muted); margin-top: 5px; }
+.stepArrow { position: absolute; right: 14px; top: 43px; color: var(--blue); transition: transform 200ms var(--ease-out); }
+.step:hover .stepArrow { transform: translateX(4px); }
+
+@media (max-width: 1280px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 980px) { .steps { grid-template-columns: 1fr; gap: 14px; } }
+@media (max-width: 640px) { .tools { grid-template-columns: 1fr; } }

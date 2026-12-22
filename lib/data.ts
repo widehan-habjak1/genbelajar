@@ -1,0 +1,170 @@
+// Data contoh GenBelajar — diambil dari isi desain Figma.
+// Nanti bisa diganti dengan data dari API/database.
+
+export type Tone = "blue" | "orange" | "green" | "purple";
+
+export const student = {
+  name: "Halim Awwah",
+  firstName: "Halim",
+  initials: "HA",
+  email: "halim@student.school",
+  role: "Siswa · Software Engineering",
+  kelas: "XII",
+  joined: "2026",
+  nis: "2026-001",
+  program: "Pengembangan Perangkat Lunak",
+  waliKelas: "Bapak Santoso",
+  tahunAjaran: "2026/2027",
+};
+
+export const navItems = [
+  { href: "/", label: "Beranda", icon: "\uE88A" },
+  { href: "/mata-pelajaran", label: "Mata Pelajaran", icon: "\uEA19" },
+  { href: "/ujian-tugas", label: "Ujian & Tugas", icon: "\uE862" },
+  { href: "/apotik-belajar", label: "Apotik Belajar", icon: "\uE54B" },
+  { href: "/catatan", label: "Catatan Materi", icon: "\uE745" },
+  { href: "/pengaturan", label: "Pengaturan", icon: "\uE8B8" },
+] as const;
+
+// Integrasi eksternal: di desain tampil tanpa kotak ikon.
+export const integrationItems = [
+  { href: "/electa", label: "eLecta LMS", icon: "\uE80C" },
+  { href: "/teams", label: "Microsoft Teams", icon: "\uF233" },
+] as const;
+
+export type Course = {
+  id: string;
+  name: string;
+  topic: string;
+  chapter: string;
+  lessons: number;
+  progress: number;
+  icon: string;
+  tone: Tone;
+  required: boolean;
+  favorite: boolean;
+};
+
+export const courses: Course[] = [
+  { id: "mtk", name: "Matematika", topic: "Persamaan Kuadrat", chapter: "Bab 3", lessons: 8, progress: 72, icon: "\uE24A", tone: "blue", required: true, favorite: true },
+  { id: "bindo", name: "Bahasa Indonesia", topic: "Teks Argumentasi", chapter: "Bab 2", lessons: 6, progress: 45, icon: "\uE8E2", tone: "orange", required: true, favorite: false },
+  { id: "ppkn", name: "Pendidikan Pancasila", topic: "Hak & Kewajiban", chapter: "Bab 2", lessons: 5, progress: 30, icon: "\uE84F", tone: "green", required: true, favorite: false },
+  { id: "agama", name: "Pendidikan Agama", topic: "Akhlak & Ibadah", chapter: "Bab 4", lessons: 9, progress: 84, icon: "\uE666", tone: "purple", required: true, favorite: true },
+  { id: "bing", name: "Bahasa Inggris", topic: "Reading & Writing", chapter: "Bab 3", lessons: 7, progress: 56, icon: "\uE894", tone: "blue", required: false, favorite: false },
+  { id: "info", name: "Informatika", topic: "Algoritma Dasar", chapter: "Bab 1", lessons: 10, progress: 22, icon: "\uE86F", tone: "orange", required: false, favorite: true },
+];
+
+export type TaskStatus = "belum" | "dikerjakan" | "belum-mulai" | "terkumpul";
+
+export const statusLabel: Record<TaskStatus, string> = {
+  belum: "Belum dikumpulkan",
+  dikerjakan: "Sedang dikerjakan",
+  "belum-mulai": "Belum dimulai",
+  terkumpul: "Terkumpul",
+};
+
+export const tasks: { id: string; title: string; shortTitle: string; subject: string; due: string; status: TaskStatus }[] = [
+  { id: "t1", title: "Esai Refleksi Pancasila", shortTitle: "Esai Refleksi Pancasila", subject: "Pendidikan Pancasila", due: "Besok · 23:59", status: "belum" },
+  { id: "t2", title: "Analisis Teks Argumentasi", shortTitle: "Analisis Teks", subject: "Bahasa Indonesia", due: "19 Des · 23:59", status: "dikerjakan" },
+  { id: "t3", title: "Latihan Persamaan Kuadrat", shortTitle: "Latihan Persamaan Kuadrat", subject: "Matematika", due: "20 Des · 20:00", status: "belum-mulai" },
+  { id: "t4", title: "Rangkuman Bab 4", shortTitle: "Rangkuman Bab 4", subject: "Pendidikan Agama", due: "22 Des · 23:59", status: "terkumpul" },
+];
+
+export const exams = [
+  { day: 17, label: "17 Des", subject: "Matematika", detail: "09:00 · Ruang 2" },
+  { day: 19, label: "19 Des", subject: "Bahasa Indonesia", detail: "10:30 · Ruang 4" },
+  { day: 21, label: "21 Des", subject: "Informatika", detail: "08:00 · Lab Komputer" },
+];
+
+export const agenda: { time: string; title: string; detail: string; tone: Tone }[] = [
+  { time: "09:00", title: "Matematika", detail: "Persamaan Kuadrat", tone: "blue" },
+  { time: "13:00", title: "Pengumpulan tugas", detail: "PPKn · Refleksi", tone: "green" },
+  { time: "15:30", title: "Belajar mandiri", detail: "Bahasa Indonesia", tone: "orange" },
+];
+
+export const learningTools: { id: string; category: string; title: string; desc: string; count: string; icon: string; tone: Tone }[] = [
+  { id: "quiz", category: "Latihan soal", title: "Latihan soal", desc: "Uji pemahaman per bab", count: "24 soal tersedia", icon: "\uF04C", tone: "blue" },
+  { id: "cards", category: "Flashcards", title: "Flashcards", desc: "Hafalkan konsep penting", count: "6 set kartu", icon: "\uE41D", tone: "orange" },
+  { id: "video", category: "Video", title: "Video pembelajaran", desc: "Belajar lewat visual", count: "12 video", icon: "\uE1C4", tone: "green" },
+  { id: "sim", category: "Simulasi", title: "Simulasi interaktif", desc: "Coba dan eksplorasi", count: "4 simulasi", icon: "\uEA4B", tone: "purple" },
+];
+
+export const learningPath = [
+  { n: "01", title: "Pelajari konsep", time: "10 menit" },
+  { n: "02", title: "Kerjakan latihan", time: "15 menit" },
+  { n: "03", title: "Review jawaban", time: "5 menit" },
+];
+
+export type NoteSection = { heading: string; body: string; formula?: string };
+export type NoteFolder = { id: string; name: string; count: number; note: { title: string; edited: string; sections: NoteSection[]; related: string[] } };
+
+export const noteFolders: NoteFolder[] = [
+  {
+    id: "mtk", name: "Matematika", count: 8,
+    note: {
+      title: "Persamaan Kuadrat", edited: "Terakhir diedit hari ini · 10:42",
+      sections: [
+        { heading: "1. Bentuk umum", body: "Persamaan kuadrat memiliki bentuk ax² + bx + c = 0, dengan a ≠ 0.", formula: "ax² + bx + c = 0" },
+        { heading: "2. Rumus akar-akar", body: "Gunakan rumus kuadrat untuk menentukan nilai x.", formula: "x = (−b ± √(b² − 4ac)) / 2a" },
+      ],
+      related: ["Fungsi kuadrat", "Grafik parabola", "Diskriminan"],
+    },
+  },
+  {
+    id: "bindo", name: "Bahasa Indonesia", count: 5,
+    note: {
+      title: "Teks Argumentasi", edited: "Terakhir diedit kemarin · 19:10",
+      sections: [
+        { heading: "1. Struktur teks", body: "Teks argumentasi terdiri dari tesis, argumen, dan penegasan ulang.", formula: "Tesis → Argumen → Penegasan" },
+        { heading: "2. Ciri kebahasaan", body: "Memakai kata kerja mental, konjungsi kausalitas, dan data pendukung." },
+      ],
+      related: ["Teks eksposisi", "Kalimat efektif"],
+    },
+  },
+  {
+    id: "ppkn", name: "Pendidikan Pancasila", count: 4,
+    note: {
+      title: "Hak & Kewajiban", edited: "Terakhir diedit 14 Des · 08:20",
+      sections: [
+        { heading: "1. Pengertian hak", body: "Hak adalah segala sesuatu yang harus diterima oleh setiap warga negara." },
+        { heading: "2. Pengertian kewajiban", body: "Kewajiban adalah sesuatu yang harus dilakukan dengan penuh tanggung jawab." },
+      ],
+      related: ["UUD 1945 Pasal 27–34", "Refleksi Pancasila"],
+    },
+  },
+  {
+    id: "info", name: "Informatika", count: 6,
+    note: {
+      title: "Algoritma Dasar", edited: "Terakhir diedit 12 Des · 15:45",
+      sections: [
+        { heading: "1. Definisi", body: "Algoritma adalah langkah-langkah logis dan sistematis untuk menyelesaikan masalah.", formula: "Input → Proses → Output" },
+        { heading: "2. Percabangan", body: "Gunakan if/else untuk memilih langkah berdasarkan kondisi." },
+      ],
+      related: ["Flowchart", "Pseudocode", "Perulangan"],
+    },
+  },
+  {
+    id: "fav", name: "Favorit", count: 3,
+    note: {
+      title: "Diskriminan", edited: "Terakhir diedit 10 Des · 21:03",
+      sections: [
+        { heading: "1. Rumus", body: "Diskriminan menentukan jenis akar persamaan kuadrat.", formula: "D = b² − 4ac" },
+      ],
+      related: ["Persamaan Kuadrat"],
+    },
+  },
+];
+
+export const classSchedule: { time: string; subject: string; room: string; type: string; tone: Tone }[] = [
+  { time: "08:00", subject: "Matematika", room: "Ruang 2", type: "Tatap muka", tone: "blue" },
+  { time: "10:00", subject: "Bahasa Indonesia", room: "Ruang 4", type: "Tatap muka", tone: "orange" },
+  { time: "13:00", subject: "Pendidikan Pancasila", room: "Microsoft Teams", type: "Online", tone: "green" },
+  { time: "15:00", subject: "Informatika", room: "Lab Komputer", type: "Tatap muka", tone: "purple" },
+];
+
+export const modules: { name: string; topic: string; progress: number; tone: Tone }[] = [
+  { name: "Matematika", topic: "Persamaan Kuadrat", progress: 72, tone: "blue" },
+  { name: "Bahasa Indonesia", topic: "Teks Argumentasi", progress: 45, tone: "orange" },
+  { name: "Pendidikan Pancasila", topic: "Hak & Kewajiban", progress: 30, tone: "green" },
+  { name: "Informatika", topic: "Algoritma Dasar", progress: 22, tone: "purple" },
+];
