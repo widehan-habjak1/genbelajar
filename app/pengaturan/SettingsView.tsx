@@ -5,6 +5,8 @@ import { Fragment } from "react";
 import Icon from "@/components/Icon";
 import { student } from "@/lib/data";
 import { useStoredState } from "@/lib/useStoredState";
+import Avatar from "@/components/profile/Avatar";
+import { useProfile } from "@/lib/profile";
 import styles from "./page.module.css";
 
 function ToggleRow({ id, icon, title, desc, fallback }: { id: string; icon: string; title: string; desc: string; fallback: boolean }) {
@@ -58,12 +60,13 @@ const notifications = [
 ];
 
 export default function SettingsView() {
+  const { profile } = useProfile();
   return (
     <>
       <section className={`card ${styles.profile} reveal`} style={{ ["--i" as string]: 1 }} aria-label="Profil">
-        <span className={styles.avatar}>{student.initials}</span>
+        <Avatar profile={profile} size={92} />
         <div className={styles.who}>
-          <h2 className={styles.name}>{student.name}</h2>
+          <h2 className={styles.name}>{profile.name}</h2>
           <p className={styles.email}>{student.email}</p>
           <Link href="/akun" className={`btn btn-soft ${styles.edit}`}>
             Edit profil

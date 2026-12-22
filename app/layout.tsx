@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Sidebar from "@/components/Sidebar";
+import Onboarding from "@/components/profile/Onboarding";
 import "./globals.css";
 
 const inter = Inter({
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Sidebar />
           <main className="main">{children}</main>
         </div>
+        <Onboarding />
       </body>
     </html>
   );

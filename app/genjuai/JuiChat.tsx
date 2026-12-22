@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Icon from "@/components/Icon";
 import { notesDigest, useSavedNotes } from "@/lib/notes";
+import { profileDigest, useProfile, useSchedule } from "@/lib/profile";
 import { useStoredState } from "@/lib/useStoredState";
 import styles from "./page.module.css";
 
@@ -83,8 +84,10 @@ const textOf = (m: UIMessage) => m.parts.map((p) => (p.type === "text" ? p.text 
 function ChatPane({ chat, onSave }: { chat: Chat; onSave: (id: string, messages: UIMessage[], sentPending: boolean) => void }) {
   const { messages, sendMessage, status, error, regenerate } = useChat({ id: chat.id, messages: chat.messages, transport });
   const { notes } = useSavedNotes();
+  const { profile } = useProfile();
+  const [schedule] = useSchedule();
   // Catatan siswa (judul + subjudul) ikut dikirim supaya GenjuAI paham konteks belajarnya.
-  const context = () => ({ body: { notes: notesDigest(notes) } });
+  const context = () => ({ body: { notes: notesDigest(notes), profile: profileDigest(profile, schedule) } });
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentPending = useRef(false);

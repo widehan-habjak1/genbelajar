@@ -3,8 +3,8 @@ import CountUp from "@/components/CountUp";
 import Icon from "@/components/Icon";
 import ProgressBar from "@/components/ProgressBar";
 import { HomeTopbar } from "@/components/Topbar";
-import { Greeting, JuiFloat, SummaryPrompt, TodayLabel, TodoPanel } from "@/components/home/HomeWidgets";
-import { agenda, courses, student, type Tone } from "@/lib/data";
+import { Greeting, JuiFloat, SummaryPrompt, TodayAgenda, TodayLabel, TodoPanel } from "@/components/home/HomeWidgets";
+import { courses, student, type Tone } from "@/lib/data";
 import styles from "./page.module.css";
 
 const metrics: { label: string; value: string; sub: string; icon: string; tone: Tone }[] = [
@@ -87,18 +87,7 @@ export default function HomePage() {
             Kelas dan Agenda hari ini
           </h2>
           <TodayLabel />
-          <ul className={styles.agendaList}>
-            {agenda.map((a) => (
-              <li key={a.time} className={`tone-${a.tone} ${styles.agendaItem}`}>
-                <span className={styles.agendaDot} aria-hidden="true" />
-                <span className={styles.agendaTime}>{a.time}</span>
-                <span>
-                  <span className={styles.agendaTitle}>{a.title}</span>
-                  <span className={styles.agendaDetail}>{a.detail}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <TodayAgenda />
           <Link href="/ujian-tugas" className={`btn ${styles.agendaCta}`}>
             Buka kalender belajar <span className="arrow">→</span>
           </Link>

@@ -272,3 +272,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 @media (max-width: 640px) {
   .main { padding: 24px 16px calc(96px + env(safe-area-inset-bottom)); }
 }
+
+/* Kunci scroll halaman saat modal (setup awal, edit profil, impor jadwal) terbuka */
+html:has(dialog[open]) { overflow: hidden; }

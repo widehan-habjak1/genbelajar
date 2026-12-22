@@ -6,10 +6,12 @@ import { usePathname } from "next/navigation";
 import Icon from "./Icon";
 import { integrationItems, navItems } from "@/lib/data";
 import { useStoredState } from "@/lib/useStoredState";
+import { useProfile } from "@/lib/profile";
 import styles from "./Sidebar.module.css";
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const { profile } = useProfile();
   const [collapsed, setCollapsed] = useStoredState("sidebar-collapsed", false);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
@@ -64,7 +66,7 @@ export default function Sidebar() {
           aria-label="Akun Siswa"
           aria-current={isActive("/akun") ? "page" : undefined}
         >
-          <Icon code={"\uE853"} size={26} />
+          {profile.avatar ? <span className={styles.avatarEmoji}>{profile.avatar}</span> : <Icon code={"\uE853"} size={26} />}
         </Link>
       </aside>
 

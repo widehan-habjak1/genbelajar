@@ -2,7 +2,7 @@ import { openai } from "@ai-sdk/openai";
 import { isStepCount, Output, streamText, type ModelMessage } from "ai";
 import { z } from "zod";
 import { courses, tasks } from "@/lib/data";
-import { studentContext } from "@/lib/studentContext";
+import { cleanProfile, studentContext } from "@/lib/studentContext";
 
 // GenjuAI · Rangkum di Beranda (pasangan GenjuAI · Tanya di /genjuai): ubah PDF / tugas / video YouTube / topik menjadi catatan materi.
 // Respons berupa NDJSON supaya Beranda bisa menampilkan prosesnya secara langsung:
@@ -42,7 +42,7 @@ const noteSchema = z.object({
     .array(
       z.object({
         heading: z.string().describe('subjudul bernomor, mis. "1. Pengertian"'),
-        body: z.string().describe("isi ringkas 1–4 kalimat, bahasa siswa SMK"),
+        body: z.string().describe("isi ringkas 1–4 kalimat, bahasa siswa SMA/SMK/Paket C"),
         formula: z
           .object({
             latex: z
@@ -98,6 +98,13 @@ export async function POST(req: Request) {
   const mode = String(form.get("mode") ?? "teks");
   const text = String(form.get("text") ?? "").trim().slice(0, MAX_TEXT);
   const extra = text ? `\nPermintaan siswa: ${text}` : "";
+  const profile = (() => {
+    try {
+      return cleanProfile(JSON.parse(String(form.get("profile") ?? "null")));
+    } catch {
+      return null;
+    }
+  })();
 
   let content: Extract<ModelMessage, { role: "user" }>["content"];
   let source: string;
@@ -145,7 +152,7 @@ export async function POST(req: Request) {
       try {
         const result = streamText({
           model: openai(MODEL),
-          instructions: `${rules}\n\n# Konteks siswa\n${studentContext(new Date())}`,
+          instructions: `${rules}\n\n# Konteks siswa\n${studentContext(new Date(), [], profile)}`,
           messages: [{ role: "user", content }],
           output: Output.object({ schema: noteSchema }),
           ...(useWeb ? { tools: { web_search: openai.tools.webSearch({}) }, stopWhen: isStepCount(3) } : {}),

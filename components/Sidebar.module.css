@@ -126,6 +126,7 @@
 }
 .avatar:hover { transform: scale(1.06); box-shadow: 0 6px 16px -6px rgba(14, 41, 79, 0.4); }
 .avatar[aria-current="page"] { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6); }
+.avatarEmoji { font-size: 26px; line-height: 1; }
 
 /* Tombol ciutkan (lingkaran di tepi sidebar) */
 .collapse {

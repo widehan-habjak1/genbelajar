@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { courses, statusLabel, tasks, type TaskStatus } from "@/lib/data";
+import { agenda, courses, statusLabel, tasks, type TaskStatus, type Tone } from "@/lib/data";
 import { useSavedNotes, type SavedNote } from "@/lib/notes";
 import { useStoredState } from "@/lib/useStoredState";
+import { nextSession, profileDigest, scheduleEnded, sessionsOn, shortDate, todayDay, todayIso, useProfile, useSchedule, type Day } from "@/lib/profile";
 import styles from "@/app/page.module.css";
 import SummaryProgress, { STEPS, type Progress, type StepId } from "./SummaryProgress";
 
@@ -23,8 +24,10 @@ function useClientValue(get: () => string, fallback: string) {
   return useSyncExternalStore(noopSubscribe, get, () => fallback);
 }
 
-export function Greeting({ name }: { name: string }) {
+export function Greeting({ name: fallbackName }: { name: string }) {
   const greeting = useClientValue(() => greetingFor(new Date().getHours()), "Selamat datang");
+  const { profile, hasStored } = useProfile();
+  const name = hasStored ? profile.nickname || fallbackName : fallbackName;
   return (
     <h1 className={`${styles.greeting} reveal`}>
       {greeting}, {name}!
@@ -84,6 +87,8 @@ const timeNow = () => new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute
  */
 export function SummaryPrompt() {
   const { addNote } = useSavedNotes();
+  const { profile } = useProfile();
+  const [schedule] = useSchedule();
   const [text, setText] = useState("");
   const [mode, setMode] = useState<Mode>("teks");
   const [file, setFile] = useState<File | null>(null);
@@ -134,6 +139,7 @@ export function SummaryPrompt() {
     }
     const body = new FormData();
     body.set("mode", mode);
+    body.set("profile", JSON.stringify(profileDigest(profile, schedule)));
     body.set("text", text.trim() || (mode === "teks" ? "Bantuin aku belajar Pendidikan Pancasila" : ""));
     if (task) body.set("taskId", task.id);
     if (mode === "youtube") body.set("url", url.trim());
@@ -374,5 +380,62 @@ export function JuiFloat() {
         Mulai ngobrol <span className="arrow">→</span>
       </Link>
     </aside>
+  );
+}
+
+const TONES: Tone[] = ["blue", "orange", "green", "purple"];
+
+/** Agenda Beranda: jadwal rombel hari ini (hasil impor Excel), atau contoh agenda + ajakan upload jadwal. */
+export function TodayAgenda() {
+  const [schedule] = useSchedule();
+  const { profile } = useProfile();
+  const today = useClientValue(() => todayDay() ?? "", "");
+  const iso = useClientValue(() => todayIso(), "");
+  const items = schedule
+    ? sessionsOn(schedule, iso, (today || null) as Day | null).map((e, i) => ({
+        time: e.start,
+        title: e.subject,
+        detail: [`${e.start}–${e.end}`, e.room, e.teacher].filter(Boolean).join(" · "),
+        tone: TONES[i % TONES.length],
+      }))
+    : agenda;
+  const next = schedule && iso ? nextSession(schedule, iso) : null;
+  const ended = schedule && iso ? scheduleEnded(schedule, iso) : null;
+
+  return (
+    <>
+      {schedule && items.length === 0 && (
+        <p className={styles.agendaEmpty}>
+          {schedule.kind === "dated" ? "Tidak ada sesi hari ini 🎉" : "Tidak ada pelajaran hari ini 🎉"}
+          {next && (
+            <>
+              <br />
+              Berikutnya: {next.day} {shortDate(next.date!)} · {next.subject} {next.start}
+            </>
+          )}
+        </p>
+      )}
+      <ul className={styles.agendaList}>
+        {items.map((a, i) => (
+          <li key={`${a.time}-${i}`} className={`tone-${a.tone} ${styles.agendaItem}`}>
+            <span className={styles.agendaDot} aria-hidden="true" />
+            <span className={styles.agendaTime}>{a.time}</span>
+            <span>
+              <span className={styles.agendaTitle}>{a.title}</span>
+              <span className={styles.agendaDetail}>{a.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {(ended || (!schedule && profile.setupDone)) && (
+        <Link href="/akun?jadwal=1" className={styles.agendaNudge}>
+          <span aria-hidden="true">🗓️</span>
+          <span>
+            <strong>{ended ? "Jadwalmu sudah selesai" : "1 langkah lagi"}</strong>
+            <span>{ended ? "Upload jadwal rombel periode baru dari eLecta" : "Upload jadwal rombel dari eLecta biar agendamu otomatis"}</span>
+          </span>
+        </Link>
+      )}
+    </>
   );
 }

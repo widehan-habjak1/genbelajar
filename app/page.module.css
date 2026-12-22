@@ -349,3 +349,25 @@
   .juiFloat { display: none; }
   .page:has(.juiFloat) { padding-bottom: 0; }
 }
+
+/* Agenda dari jadwal rombel */
+.agendaEmpty { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.agendaNudge {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2px dashed #c5d2e3;
+  color: var(--navy);
+  text-decoration: none;
+  font-size: 12px;
+  transition: border-color 0.18s ease-out, transform 0.18s ease-out;
+}
+.agendaNudge > span:first-child { font-size: 22px; }
+.agendaNudge strong { display: block; font-size: 13px; }
+.agendaNudge span span { color: var(--muted); }
+.agendaNudge:hover { border-color: var(--blue); transform: translateY(-1px); }
+.agendaNudge:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .agendaNudge { transition: none; } }
