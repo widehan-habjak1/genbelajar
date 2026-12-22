@@ -10,7 +10,7 @@ const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] as const;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const schema = z.object({
-  rombelOptions: z.array(z.string()).max(40).describe("semua nama rombel/kelas yang ada di file, mis. 'XII PPL 1'; kosong bila file hanya untuk satu rombel"),
+  rombelOptions: z.array(z.string()).max(40).describe("semua nama rombel/kelas yang ada di file, mis. 'C121 REG-2026'; kosong bila file hanya untuk satu rombel"),
   rombel: z.string().nullable().describe("rombel yang jadwalnya diambil, atau null bila file tidak menyebut rombel"),
   entries: z
     .array(

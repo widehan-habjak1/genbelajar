@@ -130,7 +130,7 @@ function EditForm({ onClose }: { onClose: () => void }) {
         </h3>
         <p className={styles.fieldLabel}>Kelas</p>
         <KelasPicker value={d.kelas} onChange={(kelas) => set({ kelas })} />
-        <p className={styles.fieldLabel}>Program keahlian / jurusan</p>
+        <p className={styles.fieldLabel}>Program belajar</p>
         <ProgramPicker value={d.program} onChange={(program) => set({ program })} />
         <p className={styles.fieldLabel}>Gaya belajar</p>
         <StylePicker value={d.style} onChange={(style) => set({ style })} />
@@ -139,7 +139,7 @@ function EditForm({ onClose }: { onClose: () => void }) {
         <p className={styles.fieldLabel}>Target</p>
         <GoalPicker value={d.goal} onChange={(goal) => set({ goal })} />
         <p className={styles.fieldLabel}>Mata pelajaran</p>
-        <SubjectPicker value={d.subjects} onChange={(subjects) => set({ subjects })} />
+        <SubjectPicker value={d.subjects} kelas={d.kelas} onChange={(subjects) => set({ subjects })} />
       </section>
 
       <div className={styles.sticky}>

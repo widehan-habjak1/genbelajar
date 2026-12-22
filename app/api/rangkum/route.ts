@@ -42,7 +42,7 @@ const noteSchema = z.object({
     .array(
       z.object({
         heading: z.string().describe('subjudul bernomor, mis. "1. Pengertian"'),
-        body: z.string().describe("isi ringkas 1–4 kalimat, bahasa siswa SMA/SMK/Paket C"),
+        body: z.string().describe("isi ringkas 1–4 kalimat, bahasa siswa SMA/Paket C"),
         formula: z
           .object({
             latex: z

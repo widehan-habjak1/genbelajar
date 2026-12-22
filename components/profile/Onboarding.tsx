@@ -67,7 +67,7 @@ export default function Onboarding() {
       <p className={styles.sub}>Level penjelasan GenjuAI akan menyesuaikan kelas dan jurusanmu.</p>
       <p className={styles.fieldLabel}>Kelas</p>
       <KelasPicker value={d.kelas} onChange={(kelas) => set({ kelas })} />
-      <p className={styles.fieldLabel}>Program keahlian / jurusan</p>
+      <p className={styles.fieldLabel}>Program belajar</p>
       <ProgramPicker value={d.program} onChange={(program) => set({ program })} />
     </>,
     <>
@@ -75,7 +75,7 @@ export default function Onboarding() {
       <h2 className={styles.h}>Semester ini belajar apa aja? 📚</h2>
       <p className={styles.sub}>Pilih semua mapel yang kamu ikuti. Bisa diubah kapan saja.</p>
       <div style={{ marginTop: 16 }}>
-        <SubjectPicker value={d.subjects} onChange={(subjects) => set({ subjects })} />
+        <SubjectPicker value={d.subjects} kelas={d.kelas} onChange={(subjects) => set({ subjects })} />
       </div>
     </>,
     <>

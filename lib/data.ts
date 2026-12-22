@@ -8,11 +8,11 @@ export const student = {
   firstName: "Halim",
   initials: "HA",
   email: "halim@student.school",
-  role: "Siswa · Software Engineering",
+  role: "Siswa · Paket C",
   kelas: "XII",
   joined: "2026",
   nis: "2026-001",
-  program: "Pengembangan Perangkat Lunak",
+  program: "Paket C · Reguler",
   waliKelas: "Bapak Santoso",
   tahunAjaran: "2026/2027",
 };

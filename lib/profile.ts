@@ -11,22 +11,29 @@ import { useStoredState } from "@/lib/useStoredState";
 export const KELAS = ["X", "XI", "XII"] as const;
 export type Kelas = (typeof KELAS)[number];
 
-export const PROGRAMS = ["Paket C · Reguler", "Paket C · HST", "Pengembangan Perangkat Lunak", "Teknik Komputer & Jaringan", "Desain Komunikasi Visual", "Akuntansi", "Bisnis Digital", "MIPA", "IPS"];
+export const PROGRAMS = ["Paket C · Reguler", "Paket C · Home Schooling Terpadu (HST)"];
 
 /** Mapel bawaan aplikasi + mapel umum lain yang bisa dipilih. */
+/** Mapel umum Paket C (semua kelas). */
 export const SUBJECT_OPTIONS = [
   ...courses.map((c) => c.name),
+  "Sejarah",
+  "Ekonomi",
+  "Sosiologi",
+  "Geografi",
   "Fisika",
   "Kimia",
   "Biologi",
-  "Sejarah",
-  "Ekonomi",
   "Seni Budaya",
   "PJOK",
-  "Bahasa Jepang",
-  "Projek IPAS",
-  "Produk Kreatif & Kewirausahaan",
 ];
+
+/** Mapel khusus per kelas (PKBM Generasi Juara). */
+const SUBJECTS_BY_KELAS: Partial<Record<Kelas, string[]>> = {
+  XII: ["Proyek Prototipe", "Pengantar Riset", "Percakapan Bahasa Arab", "Tahsin", "Public Speaking", "Matematika Tingkat Lanjut", "Bahasa Inggris Tingkat Lanjut"],
+};
+
+export const subjectOptions = (kelas: Kelas | null | undefined) => [...(kelas ? SUBJECTS_BY_KELAS[kelas] ?? [] : []), ...SUBJECT_OPTIONS];
 
 export const STYLES = {
   visual: { emoji: "👀", label: "Visual", desc: "Paham lewat diagram, warna, dan video.", tip: "GenjuAI akan banyak pakai skema, tabel ringkas, dan analogi gambar." },

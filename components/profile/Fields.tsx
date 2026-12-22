@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AVATARS, FOCUS, GOALS, KELAS, PROGRAMS, STYLES, SUBJECT_OPTIONS, THEMES, type FocusTime, type Kelas, type LearningStyle, type ThemeId } from "@/lib/profile";
+import { AVATARS, FOCUS, GOALS, KELAS, PROGRAMS, STYLES, subjectOptions, THEMES, type FocusTime, type Kelas, type LearningStyle, type ThemeId } from "@/lib/profile";
 import styles from "./profile.module.css";
 
 /** Grup pilihan tunggal dengan navigasi panah (pola radiogroup). */
@@ -70,9 +70,9 @@ export function ProgramPicker({ value, onChange }: { value: string; onChange: (p
   );
 }
 
-export function SubjectPicker({ value, onChange }: { value: string[]; onChange: (s: string[]) => void }) {
+export function SubjectPicker({ value, onChange, kelas }: { value: string[]; onChange: (s: string[]) => void; kelas?: Kelas | null }) {
   const [draft, setDraft] = useState("");
-  const options = [...new Set([...SUBJECT_OPTIONS, ...value])];
+  const options = [...new Set([...subjectOptions(kelas), ...value])];
   const toggle = (s: string) => onChange(value.includes(s) ? value.filter((x) => x !== s) : [...value, s]);
   const add = () => {
     const name = draft.replace(/\s+/g, " ").trim().slice(0, 40);
