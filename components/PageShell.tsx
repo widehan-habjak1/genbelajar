@@ -9,6 +9,7 @@ export default function PageShell({
   action,
   size = "page",
   jui = true,
+  pageName = typeof title === "string" ? title : undefined,
   children,
 }: {
   title: ReactNode;
@@ -19,6 +20,8 @@ export default function PageShell({
   size?: "hero" | "page";
   /** Matikan di halaman Jui. */
   jui?: boolean;
+  /** Nama halaman yang dibaca Jui. Isi sendiri kalau `title` bukan teks biasa. */
+  pageName?: string;
   children: ReactNode;
 }) {
   return (
@@ -33,7 +36,7 @@ export default function PageShell({
         </div>
       </header>
       <div className={`${styles.inner} ${styles.body} page-enter`}>{children}</div>
-      {jui && <JuiFloating />}
+      {jui && <JuiFloating page={pageName} />}
     </>
   );
 }

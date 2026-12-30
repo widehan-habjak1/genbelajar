@@ -157,7 +157,7 @@ Kalau `prefers-reduced-motion: reduce` aktif, semua gerakan diganti fade 100 ms 
 - [x] 5. `LearningPath`, statis dulu
 - [x] 6. Sisa kartu Dashboard
 - [x] 7. Motion Dashboard
-- [ ] 8. `JuiFloating`
+- [x] 8. `JuiFloating`
 - [ ] 9. Mata Pelajaran dan Detail Mapel
 - [ ] 10. Ujian & Tugas dan Detail Tugas
 - [ ] 11. Halaman Jui

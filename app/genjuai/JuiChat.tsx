@@ -1,125 +1,27 @@
 "use client";
 
-import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, type UIMessage } from "ai";
+import type { UIMessage } from "ai";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Icon from "@/components/Icon";
-import { notesDigest, useSavedNotes } from "@/lib/notes";
-import { profileDigest, useProfile, useSchedule } from "@/lib/profile";
-import { useStoredState } from "@/lib/useStoredState";
+import RichText from "@/components/jui/RichText";
+import { useJuiConversation } from "@/components/jui/useJuiConversation";
+import { emptyChat, newChatId, textOf, useJuiChats, type Chat } from "@/lib/juiChats";
 import styles from "./page.module.css";
-
-type Chat = { id: string; title: string; messages: UIMessage[]; pending?: string };
-
-const msg = (id: string, role: "user" | "assistant", text: string): UIMessage => ({ id, role, parts: [{ type: "text", text }] });
-
-const starterChats: Chat[] = [
-  {
-    id: "kuadrat",
-    title: "Persamaan Kuadrat",
-    messages: [
-      msg("k1", "user", "Bantu aku memahami persamaan kuadrat."),
-      msg("k2", "assistant", "Tentu! Kita mulai dari bentuk umumnya:\n\n**ax² + bx + c = 0**, dengan a ≠ 0\n\na, b, dan c adalah konstanta. Mau coba satu contoh sederhana?"),
-    ],
-  },
-  {
-    id: "pancasila",
-    title: "Ringkasan Pancasila",
-    messages: [
-      msg("p1", "user", "Ringkas hak dan kewajiban warga negara."),
-      msg("p2", "assistant", "Hak adalah sesuatu yang kita terima, kewajiban adalah sesuatu yang harus kita lakukan. Keduanya harus seimbang agar kehidupan bernegara berjalan adil."),
-    ],
-  },
-  {
-    id: "inggris",
-    title: "Latihan Bahasa Inggris",
-    messages: [
-      msg("i1", "user", "Kasih aku latihan reading singkat."),
-      msg("i2", "assistant", "Baca kalimat ini lalu tentukan ide pokoknya:\n\n**“Regular practice builds strong habits.”**\n\nIde pokok: latihan rutin membentuk kebiasaan yang kuat."),
-    ],
-  },
-  {
-    id: "algoritma",
-    title: "Konsep Algoritma",
-    messages: [
-      msg("a1", "user", "Apa itu algoritma?"),
-      msg("a2", "assistant", "Algoritma adalah langkah-langkah logis untuk menyelesaikan masalah.\n\n**Input → Proses → Output**"),
-    ],
-  },
-];
 
 const suggestions = ["Beri contoh soal", "Jelaskan diskriminan", "Buat rangkuman", "Uji pemahamanku"];
 
-const transport = new DefaultChatTransport({ api: "/api/genjuai" });
-
-// Format ringan: baris baru, judul (#), **tebal**, `kode`, dan daftar. Cukup untuk jawaban Jui tanpa library markdown.
-function inline(line: string): ReactNode[] {
-  return line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((chunk, i) => {
-    if (chunk.startsWith("**") && chunk.endsWith("**") && chunk.length > 4) return <strong key={i}>{chunk.slice(2, -2)}</strong>;
-    if (chunk.startsWith("`") && chunk.endsWith("`") && chunk.length > 2) return <code key={i} className={styles.inlineCode}>{chunk.slice(1, -1)}</code>;
-    return chunk;
-  });
-}
-
-function RichText({ text }: { text: string }) {
-  const lines = text.split("\n").filter((l) => !/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l));
-  return (
-    <>
-      {lines.map((line, i) => {
-        const heading = line.match(/^\s*#{1,6}\s+(.*)$/);
-        return (
-          <Fragment key={i}>
-            {heading ? <strong className={styles.msgHeading}>{inline(heading[1].replace(/\*\*/g, ""))}</strong> : inline(line.replace(/^\s*[-*]\s+/, "• "))}
-            {i < lines.length - 1 && <br />}
-          </Fragment>
-        );
-      })}
-    </>
-  );
-}
-
-const textOf = (m: UIMessage) => m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
-
 function ChatPane({ chat, onSave }: { chat: Chat; onSave: (id: string, messages: UIMessage[], sentPending: boolean) => void }) {
-  const { messages, sendMessage, status, error, regenerate } = useChat({ id: chat.id, messages: chat.messages, transport });
-  const { notes } = useSavedNotes();
-  const { profile } = useProfile();
-  const [schedule] = useSchedule();
-  // Catatan siswa (judul + subjudul) ikut dikirim supaya GenjuAI paham konteks belajarnya.
-  const context = () => ({ body: { notes: notesDigest(notes), profile: profileDigest(profile, schedule) } });
+  const { messages, status, error, busy, send: sendText, retry } = useJuiConversation({ chat, onSave });
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
-  const sentPending = useRef(false);
-  const busy = status === "submitted" || status === "streaming";
-
-  // Pertanyaan dari ?q= (beranda / catatan) dikirim sekali saat percakapan dibuka.
-  useEffect(() => {
-    if (!chat.pending || sentPending.current) return;
-    const text = chat.pending;
-    // Ditunda satu tick: di mode dev, StrictMode memasang komponen dua kali dan useChat membatalkan kiriman pertama.
-    const timer = setTimeout(() => {
-      sentPending.current = true;
-      sendMessage({ text }, context());
-    }, 0);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- kirim sekali saat dibuka
-  }, [chat.pending, sendMessage]);
-
-  // Simpan riwayat saat pertanyaan terkirim dan saat balasan selesai (tidak per potongan stream).
-  useEffect(() => {
-    if (status !== "streaming") onSave(chat.id, messages, sentPending.current);
-  }, [status, messages, chat.id, onSave]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, status]);
 
   const send = (text: string) => {
-    const value = text.trim();
-    if (!value || busy) return;
-    sendMessage({ text: value }, context());
-    setInput("");
+    if (sendText(text)) setInput("");
   };
 
   return (
@@ -152,7 +54,7 @@ function ChatPane({ chat, onSave }: { chat: Chat; onSave: (id: string, messages:
         {error && (
           <div className={`${styles.juiMsg} ${styles.errorMsg}`} role="alert">
             <p className={styles.msgText}>Maaf, GenjuAI gagal menjawab. Cek koneksimu lalu coba lagi.</p>
-            <button type="button" className={styles.retry} onClick={() => regenerate(context())}>
+            <button type="button" className={styles.retry} onClick={retry}>
               <Icon code={"\uE5D5"} size={16} /> Coba lagi
             </button>
           </div>
@@ -189,25 +91,8 @@ function ChatPane({ chat, onSave }: { chat: Chat; onSave: (id: string, messages:
   );
 }
 
-// Riwayat Jui disimpan di localStorage supaya tidak hilang saat halaman di-refresh.
-// Kunci storage tetap "jui-*" (nama lama) supaya riwayat chat yang sudah ada tidak hilang.
-const CHATS_KEY = "jui-chats";
-const MAX_CHATS = 30;
-const MAX_MESSAGES = 80;
-
-function readChats(): Chat[] {
-  try {
-    const raw = window.localStorage.getItem(`genbelajar:${CHATS_KEY}`);
-    return raw ? (JSON.parse(raw) as Chat[]) : starterChats;
-  } catch {
-    return starterChats;
-  }
-}
-
 const noopSubscribe = () => () => {};
 const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
-const newChatId = () => `chat-${Date.now().toString(36)}`;
-const emptyChat = (): Chat => ({ id: newChatId(), title: "Percakapan baru", messages: [] });
 
 export default function JuiChat() {
   const router = useRouter();
@@ -215,20 +100,8 @@ export default function JuiChat() {
   const q = params.get("q")?.trim();
   const hydrated = useHydrated();
 
-  const [stored, setStored] = useStoredState<Chat[] | null>(CHATS_KEY, null);
-  const [activeId, setActiveId] = useStoredState<string | null>("jui-active", null);
-  const chats = stored ?? starterChats;
+  const { chats, activeId, setActiveId, update, save } = useJuiChats();
   const active = chats.find((c) => c.id === activeId) ?? chats[0];
-
-  // Baca versi terbaru dari storage supaya perubahan beruntun tidak saling menimpa.
-  const update = useCallback(
-    (fn: (cs: Chat[]) => Chat[]) => {
-      const current = readChats();
-      const next = fn(current);
-      if (next !== current) setStored(next.slice(0, MAX_CHATS));
-    },
-    [setStored],
-  );
 
   // Pertanyaan dari ?q= (Beranda / Catatan) jadi percakapan baru, lalu ?q= dibuang
   // supaya refresh tidak mengirim ulang pertanyaan yang sama.
@@ -241,24 +114,6 @@ export default function JuiChat() {
     setActiveId(chat.id);
     router.replace("/genjuai", { scroll: false });
   }, [q, update, setActiveId, router]);
-
-  const save = useCallback(
-    (id: string, messages: UIMessage[], sentPending: boolean) =>
-      update((cs) => {
-        const c = cs.find((x) => x.id === id);
-        if (!c) return cs;
-        const firstUser = messages.find((m) => m.role === "user");
-        const title = c.title === "Percakapan baru" && firstUser ? textOf(firstUser).slice(0, 28) : c.title;
-        const pending = sentPending ? undefined : c.pending;
-        const lastId = (list: UIMessage[]) => list.at(-1)?.id;
-        const changed = messages.length !== c.messages.length || lastId(messages) !== lastId(c.messages) || title !== c.title || pending !== c.pending;
-        if (!changed) return cs;
-        const next: Chat = { ...c, title, pending, messages: messages.slice(-MAX_MESSAGES) };
-        // Percakapan yang baru dipakai naik ke paling atas riwayat.
-        return messages.length > c.messages.length ? [next, ...cs.filter((x) => x.id !== id)] : cs.map((x) => (x.id === id ? next : x));
-      }),
-    [update],
-  );
 
   const newChat = () => {
     const blank = chats.find((c) => c.messages.length === 0 && !c.pending);

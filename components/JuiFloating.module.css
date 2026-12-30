@@ -1,9 +1,13 @@
-/* Figma: Jui Floating 117:225 */
-.button {
+/* Figma: Jui Floating 117:225 dan Panel/Jui melayang 121:388 */
+.button, .panel {
+  --right: max(48px, calc((100vw - 1600px) / 2 + 48px));
+  --bottom: 32px;
   position: fixed;
-  right: max(48px, calc((100vw - 1600px) / 2 + 48px));
-  bottom: 32px;
+  right: var(--right);
   z-index: 20;
+}
+.button {
+  bottom: var(--bottom);
   display: grid;
   place-items: center;
   width: 64px;
@@ -12,10 +16,43 @@
   background: var(--brand-yellow);
   color: var(--brand-navy);
   box-shadow: 0 8px 24px rgba(13, 41, 79, 0.25);
-  transition: transform 200ms var(--ease-out);
+  transition: transform 300ms var(--ease-out), opacity 150ms ease-out 150ms;
 }
 .button:hover { transform: scale(1.06); }
 .button:active { transform: scale(0.96); }
+/* Saat panel terbuka tombol ikut membesar lalu hilang, saat ditutup muncul lagi di akhir */
+.button[data-open="true"] { opacity: 0; transform: scale(1.5); pointer-events: none; transition: transform 300ms var(--ease-out), opacity 120ms ease-out; }
 
-@media (max-width: 1099px) { .button { right: 24px; } }
-@media (max-width: 767px) { .button { right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); } }
+/* Panel tumbuh dari titik tengah tombol: hanya transform dan opacity */
+.panel {
+  --panel-bottom: 48px;
+  bottom: var(--panel-bottom);
+  width: 440px;
+  max-height: min(640px, calc(100dvh - var(--panel-bottom) - 16px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: 0 12px 32px rgba(13, 41, 79, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(calc(50% - 32px), calc(50% - 32px + var(--panel-bottom) - var(--bottom))) scale(0.15);
+  transition: transform 300ms var(--ease-out), opacity 200ms ease-out 60ms, visibility 0s 300ms;
+}
+.panel[data-open="true"] { opacity: 1; visibility: visible; transform: none; transition: transform 300ms var(--ease-out), opacity 120ms ease-out, visibility 0s; }
+/* Lapisan kuning yang memudar, jadi tombolnya terlihat berubah menjadi panel */
+.panel::after { content: ""; position: absolute; inset: 0; background: var(--brand-yellow); pointer-events: none; transition: opacity 200ms ease-out; }
+.panel[data-open="true"]::after { opacity: 0; transition: opacity 240ms ease-out; }
+.loading { height: 380px; }
+
+@media (max-width: 1099px) { .button, .panel { --right: 24px; } }
+@media (max-width: 767px) {
+  .button, .panel { --right: 16px; --bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .panel { --panel-bottom: var(--bottom); width: calc(100vw - 32px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .panel, .button[data-open="true"], .panel[data-open="true"] { transform: none; transition: opacity 100ms ease-out, visibility 0s !important; }
+  .panel::after { display: none; }
+}

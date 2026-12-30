@@ -50,6 +50,12 @@ export function cleanProfile(raw: unknown): StudentProfile | null {
   };
 }
 
+/** Halaman yang sedang dibuka siswa, dikirim panel Jui saat mode "Halaman ini". */
+export function pageContext(raw: unknown) {
+  const page = str(raw, 60);
+  return page ? `\n\n## Halaman yang sedang dibuka\n${page}. Kalau pertanyaannya menyebut "ini" atau "halaman ini", maksudnya isi halaman tersebut.` : "";
+}
+
 const fmtDate = (d: Date) =>
   new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(d);
 

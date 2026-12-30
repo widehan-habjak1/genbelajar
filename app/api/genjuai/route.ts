@@ -1,6 +1,6 @@
 import { openai } from "@ai-sdk/openai";
 import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from "ai";
-import { cleanProfile, studentContext, type NoteDigest } from "@/lib/studentContext";
+import { cleanProfile, pageContext, studentContext, type NoteDigest } from "@/lib/studentContext";
 
 // Model OpenAI untuk GenjuAI · Tanya. Bisa diganti lewat OPENAI_MODEL di .env.local.
 const MODEL = process.env.OPENAI_MODEL ?? "gpt-6.3-astra";
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "OPENAI_API_KEY belum diatur." }, { status: 500 });
   }
 
-  const body: { messages: UIMessage[]; notes?: unknown; profile?: unknown } = await req.json();
+  const body: { messages: UIMessage[]; notes?: unknown; profile?: unknown; page?: unknown } = await req.json();
 
   // Batasi panjang riwayat dan pesan supaya biaya API tetap terkendali.
   const recent = body.messages.slice(-MAX_MESSAGES);
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: openai(MODEL),
-    instructions: `${rules}\n\n# Konteks siswa\n${studentContext(new Date(), cleanNotes(body.notes), cleanProfile(body.profile))}`,
+    instructions: `${rules}\n\n# Konteks siswa\n${studentContext(new Date(), cleanNotes(body.notes), cleanProfile(body.profile))}${pageContext(body.page)}`,
     messages: await convertToModelMessages(recent),
     maxOutputTokens: 900,
     abortSignal: req.signal,

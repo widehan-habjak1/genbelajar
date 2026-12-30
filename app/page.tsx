@@ -11,7 +11,7 @@ import styles from "./page.module.css";
 
 export default function HomePage() {
   return (
-    <PageShell size="hero" title={<Greeting name={student.firstName} />} subtitle={heroMessage} action={<HeroStats />}>
+    <PageShell size="hero" pageName="Dashboard" title={<Greeting name={student.firstName} />} subtitle={heroMessage} action={<HeroStats />}>
       <JuiCard />
 
       <div className={styles.main}>
