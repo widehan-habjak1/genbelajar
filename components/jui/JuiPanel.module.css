@@ -11,10 +11,6 @@
 .iconButton:hover:not(:disabled) { background: var(--surface-page); color: var(--text-primary); }
 .iconButton:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.modes { display: flex; align-self: flex-start; flex-shrink: 0; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-page); }
-.modes button { padding: 8px 16px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 600; line-height: 1.45; transition: background-color 150ms, color 150ms; }
-.modes button[aria-pressed="true"] { background: var(--action-primary); color: var(--action-on-primary); }
-
 .messages { flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px; min-height: 148px; overflow-y: auto; overscroll-behavior: contain; outline: none; font-size: 14px; line-height: 1.5; }
 .user, .jui { flex-shrink: 0; padding: 12px 16px; border-radius: 18px; overflow-wrap: anywhere; animation: message-in 250ms var(--ease-out) backwards; }
 .user { align-self: flex-end; max-width: 252px; background: var(--action-primary); color: var(--action-on-primary); }

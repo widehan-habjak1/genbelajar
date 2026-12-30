@@ -1,40 +1,38 @@
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  justify-content: space-between;
-  gap: 24px;
-  margin-top: 25px;
-  align-items: start;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 30px 24px;
-}
-.course {
-  padding: 16px 16px 8px 16px;
-  min-height: 174px;
-  display: flex;
-  flex-direction: column;
-}
-.top { display: flex; gap: 14px; }
-.icon { width: 50px; height: 50px; border-radius: 13px; }
-.name { font-size: 15px; font-weight: 600; color: var(--navy); margin-top: 1px; }
-.topic { font-size: 11px; color: var(--muted); margin-top: 3px; }
-.bar { margin: auto 2px 0; }
-.foot { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 2px; margin-top: 9px; }
-.pct { font-size: 10px; font-weight: 500; color: var(--ink); }
-.open { margin-top: 14px; height: 23px; padding: 0 8px; border-radius: 8px; font-size: 9px; gap: 3px; }
-.empty { grid-column: 1 / -1; color: var(--muted); font-size: 13px; padding: 40px 0; }
+/* Figma: Mata Pelajaran 120:257 */
+.top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-gap); }
+.card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: var(--space-card); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.card .head h2 { line-height: 1.2; }
+.more { flex-shrink: 0; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--status-blue-text); }
+.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.list { margin: 0; padding: 0; list-style: none; }
+.mark { flex-shrink: 0; color: var(--brand-yellow); }
+/* Seluruh baris bisa diklik */
+.rowLink::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.rowLink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rowLink:focus-visible { outline: none; }
+.rowLink:focus-visible::after { outline: 2px solid var(--status-blue-text); outline-offset: 2px; }
+.empty { font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
 
-.target { padding: 20px 22px 18px; }
-.targetPct { font-size: 30px; font-weight: 600; color: var(--navy); margin-top: 14px; line-height: 1.2; }
-.targetSub { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
-.streak { margin-top: 11px; gap: 4px; }
+.group { margin-top: var(--space-gap); }
+.groupTitle { font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+.count { flex-shrink: 0; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--status-blue-text); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-gap); margin: var(--space-gap) 0 0; padding: 0; list-style: none; }
 
-@media (max-width: 1280px) {
-  .layout { grid-template-columns: 1fr; }
-  .target { max-width: 420px; }
+.course { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 20px; border-radius: 20px; }
+.courseTop { display: flex; align-items: center; gap: 14px; }
+.icon { width: 48px; height: 48px; border-radius: 13.7px; }
+.text { flex: 1; min-width: 0; line-height: 1.45; }
+.name { display: block; font-size: 16px; font-weight: 600; }
+.topic { display: block; font-size: 13px; color: var(--text-secondary); }
+.chevron { flex-shrink: 0; color: var(--text-secondary); transition: transform 200ms var(--ease-out); }
+.course:hover .chevron { transform: translateX(3px); }
+.foot { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+.foot strong { font-weight: 600; color: var(--text-primary); }
+
+@media (max-width: 1199px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 899px) { .top { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .card { padding: 20px 16px; }
 }
-@media (max-width: 980px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }

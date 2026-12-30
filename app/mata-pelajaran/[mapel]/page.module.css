@@ -1,0 +1,79 @@
+/* Figma: Detail Mapel 120:477 */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.row { display: grid; grid-template-columns: minmax(0, 1064fr) minmax(340px, 416fr); gap: var(--space-gap); }
+.second { align-items: start; margin-top: var(--space-gap); }
+.side { display: flex; flex-direction: column; gap: var(--space-gap); min-width: 0; }
+.card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: var(--space-card); }
+
+.path { display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 24px 32px 28px; }
+.pathHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 4px 24px; }
+.pathTitle { font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; }
+.pathCount { flex-shrink: 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--text-secondary); }
+
+.body { font-size: 14px; line-height: 1.45; }
+.info { margin: 0; font-size: 14px; line-height: 1.45; }
+.info > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border-default); }
+.info dt { color: var(--text-secondary); }
+.info dd { margin: 0; font-weight: 600; text-align: right; }
+.progress { display: flex; flex-direction: column; gap: 8px; }
+.progress p { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; line-height: 1.45; }
+
+/* Materi pembelajaran */
+.chaptersHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.chapters { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.chapterTitle { font: inherit; }
+.chapter { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; border-radius: 16px; background: var(--surface-page); text-align: left; transition: background-color 150ms; }
+.chapter:hover { background: var(--border-default); }
+.chapterText { flex: 1; min-width: 0; line-height: 1.45; }
+.chapterName { display: block; font-size: 15px; font-weight: 600; }
+.chapterMeta { display: block; font-size: 13px; color: var(--text-secondary-strong); }
+.arrow { flex-shrink: 0; color: var(--text-secondary); transition: transform 250ms var(--ease-out); }
+.chapter[aria-expanded="true"] .arrow { transform: rotate(-180deg); }
+.panel { margin-top: 16px; }
+.panel:not([hidden]) { animation: open 250ms var(--ease-out); }
+@keyframes open { from { opacity: 0; transform: translateY(-12px); } }
+.closed { padding: 8px 18px; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+
+.lessons { margin: 0; padding: 0; list-style: none; }
+.lesson { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 14px; min-height: 66px; padding: 12px 0; border-bottom: 1px solid var(--border-default); }
+.node { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--brand-navy); color: var(--text-inverse); }
+.lesson[data-status="current"] .node { background: var(--brand-yellow); color: var(--brand-navy); }
+.lesson[data-status="next"] .node { border: 2px solid var(--border-default); background: none; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.lessonText { line-height: 1.45; }
+.lessonTitle { font-size: 15px; font-weight: 600; }
+.media { font-size: 13px; color: var(--text-secondary); }
+.status { font-size: 13px; font-weight: 500; line-height: 1.45; color: var(--text-secondary); }
+/* Ikon 22px sesuai Figma, area klik 44px */
+.bookmark { display: grid; place-items: center; width: 44px; height: 44px; margin: -11px; border-radius: 50%; color: var(--text-secondary); transition: color 150ms, transform 150ms var(--ease-out); }
+.bookmark:hover { color: var(--text-primary); }
+.bookmark:active { transform: scale(0.85); }
+.bookmark[aria-pressed="true"] { color: var(--brand-yellow); }
+
+.goals { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.goals li { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.45; color: var(--text-primary); }
+.goals li > :first-child { flex-shrink: 0; color: var(--text-secondary); }
+.goals li[data-done] > :first-child { color: var(--status-green); }
+
+/* Jui sesuai materi yang sedang dipelajari */
+.jui { display: flex; flex-direction: column; gap: 16px; padding: var(--space-card); border-radius: var(--radius-card); background: var(--brand-navy); color: var(--text-inverse); }
+.jui :focus-visible { outline-color: var(--brand-yellow); }
+.juiHead { display: flex; align-items: center; gap: 12px; }
+.juiHead h2 { font-size: 18px; font-weight: 700; line-height: 1.45; }
+.juiIcon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--brand-yellow); color: var(--brand-navy); }
+.juiText { font-size: 15px; line-height: 1.45; }
+.asks { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.asks a { display: block; padding: 10px 16px; border-radius: var(--radius-pill); background: var(--surface-card); color: var(--text-primary); font-size: 14px; font-weight: 500; line-height: 1.45; transition: background-color 150ms; }
+.asks a:hover { background: var(--brand-yellow-soft); }
+
+@media (max-width: 1199px) { .row { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .card { padding: 20px 16px; }
+  .path { gap: 20px; padding: 20px 16px 24px; }
+  .pathHead { flex-direction: column; align-items: flex-start; }
+  .pathTitle { font-size: 24px; }
+  /* Status pindah ke bawah judul */
+  .lesson { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .node, .bookmark { grid-row: 1 / span 2; }
+  .bookmark { grid-column: 3; }
+  .status { grid-column: 2; grid-row: 2; }
+}

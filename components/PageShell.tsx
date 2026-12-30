@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import JuiFloating from "./JuiFloating";
 import styles from "./PageShell.module.css";
@@ -6,6 +7,7 @@ import styles from "./PageShell.module.css";
 export default function PageShell({
   title,
   subtitle,
+  parent,
   action,
   size = "page",
   jui = true,
@@ -14,6 +16,8 @@ export default function PageShell({
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
+  /** Halaman induk, tampil sebagai remah roti di atas judul. */
+  parent?: { href: string; label: string };
   /** Isi sisi kanan pita, mis. tab filter atau tombol. */
   action?: ReactNode;
   /** "hero" = judul 48px (Dashboard), "page" = 44px. */
@@ -29,6 +33,13 @@ export default function PageShell({
       <header className={styles.band}>
         <div className={`${styles.inner} ${styles.head}`} data-size={size}>
           <div className={styles.titles}>
+            {parent && (
+              <nav className={styles.crumbs} aria-label="Lokasi halaman">
+                <Link href={parent.href}>{parent.label}</Link>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{title}</span>
+              </nav>
+            )}
             <h1 className={size === "hero" ? "title-hero" : "title-page"}>{title}</h1>
             {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
           </div>

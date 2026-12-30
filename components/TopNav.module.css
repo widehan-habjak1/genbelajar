@@ -163,3 +163,9 @@ a.popRow[aria-current] { font-weight: 600; }
   .bottomItem[aria-current] { font-weight: 600; color: var(--text-primary); }
   .bottomItem[aria-current] .bottomIcon { background: var(--action-primary); color: var(--action-on-primary); }
 }
+
+/* Ponsel 320px: logo dan tiga tombol tetap muat */
+@media (max-width: 340px) {
+  .bar { gap: 8px; }
+  .brand { font-size: 16px; }
+}

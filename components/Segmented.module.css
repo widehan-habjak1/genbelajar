@@ -1,0 +1,9 @@
+/* Figma: Tab 120:39 (md) dan Semester 120:347 (sm) */
+.group { display: flex; align-self: flex-start; flex-shrink: 0; padding: 5px; border-radius: var(--radius-pill); background: var(--surface-card); }
+.group button { padding: 10px 18px; border-radius: var(--radius-pill); font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--text-primary); white-space: nowrap; transition: background-color 150ms, color 150ms; }
+.group[data-size="sm"] { padding: 4px; background: var(--surface-page); }
+.group[data-size="sm"] button { padding: 8px 16px; font-size: 13px; }
+.group button:not([aria-pressed="true"]):hover { background: var(--surface-page); }
+.group[data-size="sm"] button:not([aria-pressed="true"]):hover { background: var(--border-default); }
+.group button[aria-pressed="true"] { background: var(--action-primary); color: var(--action-on-primary); }
+@media (min-width: 768px) { .group[data-size="md"] { align-self: flex-end; } }

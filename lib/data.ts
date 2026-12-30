@@ -15,6 +15,7 @@ export const student = {
   program: "Paket C · Reguler",
   waliKelas: "Bapak Santoso",
   tahunAjaran: "2026/2027",
+  semester: 1,
 };
 
 /** Menu atas. `mobile` = label di navigasi bawah ponsel; tanpa itu, menunya masuk ke menu akun. */
@@ -70,45 +71,23 @@ export const studyStats = {
   ],
 };
 
-export type Course = {
-  id: string;
-  name: string;
-  topic: string;
-  chapter: string;
-  lessons: number;
-  progress: number;
-  icon: string;
-  tone: Tone;
-  required: boolean;
-  favorite: boolean;
-};
-
-export const courses: Course[] = [
-  { id: "mtk", name: "Matematika", topic: "Persamaan Kuadrat", chapter: "Bab 3", lessons: 8, progress: 75, icon: "\uE24A", tone: "blue", required: true, favorite: true },
-  { id: "bindo", name: "Bahasa Indonesia", topic: "Teks Argumentasi", chapter: "Bab 2", lessons: 11, progress: 45, icon: "\uE8E2", tone: "orange", required: true, favorite: false },
-  { id: "ppkn", name: "Pendidikan Pancasila", topic: "Hak & Kewajiban", chapter: "Bab 2", lessons: 10, progress: 30, icon: "\uE84F", tone: "green", required: true, favorite: false },
-  { id: "agama", name: "Pendidikan Agama", topic: "Akhlak & Ibadah", chapter: "Bab 4", lessons: 9, progress: 84, icon: "\uE666", tone: "purple", required: true, favorite: true },
-  { id: "bing", name: "Bahasa Inggris", topic: "Reading & Writing", chapter: "Bab 3", lessons: 7, progress: 60, icon: "\uE894", tone: "blue", required: false, favorite: false },
-  { id: "info", name: "Informatika", topic: "Algoritma Dasar", chapter: "Bab 1", lessons: 10, progress: 22, icon: "\uE86F", tone: "orange", required: false, favorite: true },
-];
-
 export type LessonStatus = "done" | "current" | "next" | "quiz";
-export type Lesson = { title: string; status: LessonStatus; note?: string };
+export type Lesson = { title: string; status: LessonStatus; note?: string; media?: string };
 
-/** Jalur materi bab yang sedang berjalan. Judul bab diambil dari `courses`, persen dihitung dari materi selesai.
-    Isi Matematika dari Figma; Bahasa Indonesia dan Pancasila contoh, belum ada di Figma. */
+/** Jalur materi bab yang sedang berjalan. Jumlah materi dan persen di `courses` dihitung dari sini.
+    Judul materi Matematika dari Figma. Mapel lain masih contoh, tinggal diganti dengan materi asli. */
 export const chapterPaths: { courseId: string; lessons: Lesson[] }[] = [
   {
     courseId: "mtk",
     lessons: [
-      { title: "Bentuk umum", status: "done" },
-      { title: "Memfaktorkan", status: "done" },
-      { title: "Kuadrat sempurna", status: "done" },
-      { title: "Rumus ABC", status: "done" },
-      { title: "Diskriminan", status: "done" },
-      { title: "Jumlah dan hasil kali akar", status: "done" },
-      { title: "Menyusun persamaan baru", status: "current" },
-      { title: "Soal cerita", status: "next" },
+      { title: "Bentuk umum", status: "done", media: "Video 10 menit" },
+      { title: "Memfaktorkan", status: "done", media: "Video 11 menit + latihan" },
+      { title: "Kuadrat sempurna", status: "done", media: "PDF 5 halaman" },
+      { title: "Rumus ABC", status: "done", media: "Video 12 menit + PDF" },
+      { title: "Diskriminan", status: "done", media: "PDF 6 halaman" },
+      { title: "Jumlah dan hasil kali akar", status: "done", media: "Video 9 menit" },
+      { title: "Menyusun persamaan baru", status: "current", media: "Video 14 menit + latihan" },
+      { title: "Soal cerita", status: "next", media: "PDF + 10 soal" },
       { title: "Kuis Bab 3", note: "Sabtu, 26 Des", status: "quiz" },
     ],
   },
@@ -117,10 +96,10 @@ export const chapterPaths: { courseId: string; lessons: Lesson[] }[] = [
     lessons: [
       { title: "Pengertian argumentasi", status: "done" },
       { title: "Fakta dan opini", status: "done" },
-      { title: "Struktur teks", status: "done" },
       { title: "Tesis", status: "done" },
       { title: "Jenis argumen", status: "done" },
-      { title: "Data pendukung", status: "current" },
+      { title: "Data pendukung", status: "done" },
+      { title: "Struktur teks argumentasi", status: "current" },
       { title: "Penegasan ulang", status: "next" },
       { title: "Konjungsi kausalitas", status: "next" },
       { title: "Kalimat efektif", status: "next" },
@@ -135,7 +114,7 @@ export const chapterPaths: { courseId: string; lessons: Lesson[] }[] = [
       { title: "Pengertian hak", status: "done" },
       { title: "Pengertian kewajiban", status: "done" },
       { title: "Hak dalam UUD 1945", status: "done" },
-      { title: "Kewajiban dalam UUD 1945", status: "current" },
+      { title: "Hak dan kewajiban warga negara", status: "current" },
       { title: "Hak asasi manusia", status: "next" },
       { title: "Hak dan tanggung jawab", status: "next" },
       { title: "Pelanggaran hak", status: "next" },
@@ -145,7 +124,206 @@ export const chapterPaths: { courseId: string; lessons: Lesson[] }[] = [
       { title: "Kuis Bab 2", note: "Belum dijadwalkan", status: "quiz" },
     ],
   },
+  {
+    courseId: "agama",
+    lessons: [
+      { title: "Adab menuntut ilmu", status: "done" },
+      { title: "Niat belajar", status: "done" },
+      { title: "Adab kepada guru", status: "done" },
+      { title: "Adab kepada teman", status: "done" },
+      { title: "Menghormati perbedaan pendapat", status: "current" },
+      { title: "Mengamalkan ilmu", status: "next" },
+      { title: "Kisah penuntut ilmu", status: "next" },
+      { title: "Refleksi diri", status: "next" },
+      { title: "Kuis Bab 2", note: "Belum dijadwalkan", status: "quiz" },
+    ],
+  },
+  {
+    courseId: "bing",
+    lessons: [
+      { title: "What is analytical exposition", status: "done" },
+      { title: "Social function", status: "done" },
+      { title: "Generic structure", status: "done" },
+      { title: "Thesis statement", status: "done" },
+      { title: "Supporting arguments", status: "done" },
+      { title: "Reiteration", status: "done" },
+      { title: "Simple present tense", status: "current" },
+      { title: "Connectives", status: "next" },
+      { title: "Reading practice", status: "next" },
+      { title: "Writing practice", status: "next" },
+      { title: "Quiz Unit 3", note: "Belum dijadwalkan", status: "quiz" },
+    ],
+  },
+  {
+    courseId: "mapel-sejarah",
+    lessons: [
+      { title: "Kedatangan bangsa Eropa", status: "done" },
+      { title: "Latar belakang kolonialisme", status: "done" },
+      { title: "VOC di Nusantara", status: "current" },
+      { title: "Masa Daendels dan Raffles", status: "next" },
+      { title: "Sistem tanam paksa", status: "next" },
+      { title: "Politik etis", status: "next" },
+      { title: "Perlawanan daerah", status: "next" },
+      { title: "Dampak kolonialisme", status: "next" },
+      { title: "Kuis Bab 1", note: "Belum dijadwalkan", status: "quiz" },
+    ],
+  },
+  {
+    courseId: "mapel-fisika",
+    lessons: [
+      { title: "Pengertian gaya", status: "done" },
+      { title: "Hukum Newton pertama", status: "done" },
+      { title: "Hukum Newton kedua", status: "done" },
+      { title: "Hukum Newton ketiga", status: "done" },
+      { title: "Gaya berat dan gaya normal", status: "current" },
+      { title: "Gaya gesek", status: "next" },
+      { title: "Diagram gaya bebas", status: "next" },
+      { title: "Bidang miring", status: "next" },
+      { title: "Sistem katrol", status: "next" },
+      { title: "Soal penerapan", status: "next" },
+      { title: "Kuis Bab 1", note: "Belum dijadwalkan", status: "quiz" },
+    ],
+  },
+  {
+    courseId: "info",
+    lessons: [
+      { title: "Pengertian algoritma", status: "done" },
+      { title: "Flowchart", status: "done" },
+      { title: "Pseudocode", status: "done" },
+      { title: "Variabel", status: "done" },
+      { title: "Percabangan", status: "done" },
+      { title: "Perulangan", status: "done" },
+      { title: "Array", status: "done" },
+      { title: "Fungsi", status: "done" },
+      { title: "Pencarian data", status: "current" },
+      { title: "Pengurutan data", status: "next" },
+      { title: "Kuis Bab 2", note: "Belum dijadwalkan", status: "quiz" },
+    ],
+  },
+  {
+    courseId: "mapel-ekonomi",
+    lessons: [
+      { title: "Pengertian pendapatan nasional", status: "done" },
+      { title: "PDB dan PNB", status: "done" },
+      { title: "Metode produksi", status: "current" },
+      { title: "Metode pengeluaran", status: "next" },
+      { title: "Metode pendapatan", status: "next" },
+      { title: "Pendapatan per kapita", status: "next" },
+      { title: "Distribusi pendapatan", status: "next" },
+      { title: "Inflasi", status: "next" },
+      { title: "Pertumbuhan ekonomi", status: "next" },
+      { title: "Studi kasus", status: "next" },
+      { title: "Kuis Bab 1", note: "Belum dijadwalkan", status: "quiz" },
+    ],
+  },
 ];
+
+type CourseInfo = {
+  id: string; // dipakai juga sebagai id folder Catatan; "mapel-…" sama dengan folder yang dibuat perangkum
+  slug: string; // alamat halaman detail
+  name: string;
+  chapter: string;
+  topic: string;
+  icon: string;
+  tone: Tone;
+  required: boolean;
+};
+export type Course = CourseInfo & { done: number; lessons: number; progress: number };
+
+const courseList: CourseInfo[] = [
+  { id: "agama", slug: "pendidikan-agama", name: "Pendidikan Agama", chapter: "Bab 2", topic: "Adab menuntut ilmu", icon: "\uEAB2", tone: "green", required: true },
+  { id: "ppkn", slug: "pendidikan-pancasila", name: "Pendidikan Pancasila", chapter: "Bab 2", topic: "Hak dan kewajiban", icon: "\uE84F", tone: "green", required: true },
+  { id: "bindo", slug: "bahasa-indonesia", name: "Bahasa Indonesia", chapter: "Bab 2", topic: "Teks argumentasi", icon: "\uE8E2", tone: "orange", required: true },
+  { id: "mtk", slug: "matematika", name: "Matematika", chapter: "Bab 3", topic: "Persamaan Kuadrat", icon: "\uE24A", tone: "blue", required: true },
+  { id: "bing", slug: "bahasa-inggris", name: "Bahasa Inggris", chapter: "Unit 3", topic: "Analytical exposition", icon: "\uE894", tone: "purple", required: true },
+  { id: "mapel-sejarah", slug: "sejarah-indonesia", name: "Sejarah Indonesia", chapter: "Bab 1", topic: "Kolonialisme", icon: "\uEA3E", tone: "orange", required: true },
+  { id: "mapel-fisika", slug: "fisika", name: "Fisika", chapter: "Bab 1", topic: "Hukum Newton", icon: "\uEA4B", tone: "purple", required: false },
+  { id: "info", slug: "informatika", name: "Informatika", chapter: "Bab 2", topic: "Algoritma", icon: "\uE30A", tone: "blue", required: false },
+  { id: "mapel-ekonomi", slug: "ekonomi", name: "Ekonomi", chapter: "Bab 1", topic: "Pendapatan nasional", icon: "\uE8E5", tone: "green", required: false },
+];
+
+export const courses: Course[] = courseList.map((c) => {
+  // Kuis tidak dihitung sebagai materi.
+  const lessons = chapterPaths.find((p) => p.courseId === c.id)?.lessons.filter((l) => l.status !== "quiz") ?? [];
+  const done = lessons.filter((l) => l.status === "done").length;
+  return { ...c, done, lessons: lessons.length, progress: lessons.length ? Math.round((done / lessons.length) * 100) : 0 };
+});
+
+/** Mapel di kartu Jalur belajar Dashboard. */
+export const dashboardPaths = ["mtk", "bindo", "ppkn"];
+/** Mapel yang terakhir dibuka, paling baru di atas. Yang tampil materi aktifnya. */
+export const recentCourses = ["mtk", "bindo", "ppkn"];
+/** Bookmark awal, ditulis "idMapel:judul materi". */
+export const defaultBookmarks = ["mtk:Rumus ABC", "mapel-fisika:Hukum Newton kedua", "agama:Adab menuntut ilmu"];
+
+/** Bab lain selain yang sedang berjalan. `opens` = bab yang belum dibuka. */
+export type Chapter = { label: string; topic: string; lessons: Lesson[]; opens?: string };
+export type CourseDetail = {
+  description: string;
+  tutor?: string;
+  schedule?: string;
+  chapterCount?: number;
+  /** Mapel yang penjelasannya bisa dimulai dari rumus. */
+  formula?: boolean;
+  goals?: { text: string; done: boolean }[];
+  before?: Chapter[];
+  after?: Chapter[];
+};
+
+/** Isi halaman detail. Matematika dari Figma (judul materi Bab 1 dan 2 contoh);
+    mapel lain baru punya deskripsi contoh, sisanya tampil setelah datanya diisi. */
+export const courseDetails: Record<string, CourseDetail> = {
+  mtk: {
+    description: "Mempelajari persamaan, fungsi, dan cara memakainya untuk menyelesaikan masalah sehari-hari.",
+    tutor: "Bu Rina",
+    schedule: "Senin, 09:00",
+    chapterCount: 6,
+    formula: true,
+    goals: [
+      { text: "Mengubah persamaan ke bentuk umum", done: true },
+      { text: "Mencari akar dengan tiga cara", done: true },
+      { text: "Membaca arti nilai diskriminan", done: true },
+      { text: "Menyusun persamaan dari akar yang diketahui", done: false },
+      { text: "Memodelkan soal cerita", done: false },
+    ],
+    before: [
+      {
+        label: "Bab 1",
+        topic: "Eksponen",
+        lessons: [
+          { title: "Pengertian eksponen", status: "done" },
+          { title: "Sifat eksponen", status: "done" },
+          { title: "Pangkat nol dan negatif", status: "done" },
+          { title: "Pangkat pecahan", status: "done" },
+          { title: "Bentuk akar", status: "done" },
+          { title: "Persamaan eksponen", status: "done" },
+          { title: "Penerapan eksponen", status: "done" },
+        ],
+      },
+      {
+        label: "Bab 2",
+        topic: "Fungsi linear",
+        lessons: [
+          { title: "Pengertian fungsi", status: "done" },
+          { title: "Notasi fungsi", status: "done" },
+          { title: "Grafik garis lurus", status: "done" },
+          { title: "Gradien", status: "done" },
+          { title: "Menyusun persamaan garis", status: "done" },
+          { title: "Penerapan fungsi linear", status: "done" },
+        ],
+      },
+    ],
+    after: [{ label: "Bab 4", topic: "Fungsi kuadrat", lessons: [], opens: "4 Januari" }],
+  },
+  bing: { description: "Membaca, menulis, dan berbicara dengan teks berbahasa Inggris.", tutor: "Bu Maya", schedule: "Selasa, 10:00" },
+  "mapel-sejarah": { description: "Memahami perjalanan bangsa Indonesia dan pengaruhnya sampai sekarang.", tutor: "Bu Lina", schedule: "Rabu, 09:00" },
+  agama: { description: "Mempelajari akhlak, ibadah, dan penerapannya sehari-hari." },
+  ppkn: { description: "Mempelajari nilai Pancasila serta hak dan kewajiban sebagai warga negara." },
+  bindo: { description: "Memahami dan menulis berbagai jenis teks dengan bahasa yang tepat." },
+  "mapel-fisika": { description: "Mempelajari gerak, gaya, dan energi di sekitar kita.", formula: true },
+  info: { description: "Belajar berpikir runtut dan menyelesaikan masalah dengan komputer." },
+  "mapel-ekonomi": { description: "Mempelajari cara masyarakat dan negara mengelola sumber daya." },
+};
 
 export type TaskStatus = "belum" | "dikerjakan" | "belum-mulai" | "terkumpul";
 
@@ -203,6 +381,7 @@ export const progressCards: { courseId: string; tone: Tone }[] = [
 
 /** Fitur yang ada di desain tapi halamannya belum dibuat → /segera-hadir/[slug]. */
 export const comingSoon = [
+  { slug: "materi", title: "Materi", icon: "\uE865", text: "Nanti materi bisa dipelajari langsung di sini. Sekarang materi resminya ada di eLecta." },
   { slug: "pengumuman", title: "Pengumuman", icon: "\uE7F4", text: "Nanti semua pengumuman dari Genju terkumpul di sini." },
   { slug: "laporan-mingguan", title: "Laporan mingguan", icon: "\uE885", text: "Nanti kamu bisa melihat rangkuman progres belajar tiap minggu." },
   { slug: "riwayat", title: "Riwayat belajar", icon: "\uE889", text: "Nanti semua aktivitas belajarmu tercatat di sini." },

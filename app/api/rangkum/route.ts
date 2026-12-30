@@ -21,6 +21,7 @@ const ALIASES: Record<string, string> = {
   "bahasa indonesia": "bindo", indonesia: "bindo",
   informatika: "info", tik: "info", "ilmu komputer": "info", pemrograman: "info",
   matematika: "mtk", mtk: "mtk",
+  sejarah: "mapel-sejarah",
 };
 
 /** Petakan nama mapel dari AI ke folder: mapel siswa bila cocok, selain itu folder baru "mapel-<slug>". */
@@ -63,7 +64,7 @@ const rules = `Kamu adalah GenjuAI (mode Rangkum), perangkum materi di aplikasi 
 - Bahasa Indonesia yang jelas dan padat. Fokus pada konsep inti, definisi, rumus, dan contoh singkat.
 - Tulis setiap rumus dua kali: LaTeX (formula.latex) dan teks biasa (formula.plain). Keterangan variabel boleh ikut sebagai baris tambahan. Jangan mengarang fakta yang tidak ada di sumber; bila sumber minim, tulis konsep umum topik tersebut sesuai kurikulum.
 - Untuk tugas: buat catatan materi yang dibutuhkan untuk mengerjakannya, BUKAN jawaban tugasnya.
-- "subject" = nama mata pelajaran materinya. Pakai nama dari daftar mapel siswa bila cocok (${courses.map((c) => c.name).join(", ")}); bila tidak cocok (mis. Fisika, Kimia, Sejarah), tulis nama mapel yang tepat, jangan dipaksakan ke mapel lain.`;
+- "subject" = nama mata pelajaran materinya. Pakai nama dari daftar mapel siswa bila cocok (${courses.map((c) => c.name).join(", ")}); bila tidak cocok (mis. Kimia, Biologi, Geografi), tulis nama mapel yang tepat, jangan dipaksakan ke mapel lain.`;
 
 // Buang sitasi web search seperti "([youtube.com](https://…))" dan ubah [teks](url) jadi teks.
 const clean = (t: string) =>

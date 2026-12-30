@@ -1,0 +1,6 @@
+/* Figma: Baris 120:53 */
+.row { position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border-default); }
+.icon { width: 44px; height: 44px; border-radius: 12.5px; }
+.text { flex: 1; min-width: 0; line-height: 1.45; }
+.title { font-size: 15px; font-weight: 600; }
+.detail { font-size: 13px; color: var(--text-secondary); }

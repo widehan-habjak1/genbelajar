@@ -4,6 +4,7 @@ import type { UIMessage } from "ai";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
+import Segmented from "@/components/Segmented";
 import { emptyChat, textOf, useJuiChats } from "@/lib/juiChats";
 import RichText from "./RichText";
 import { useJuiConversation } from "./useJuiConversation";
@@ -61,14 +62,16 @@ export default function JuiPanel({ page, open, onClose }: { page?: string; open:
       </header>
 
       {page && (
-        <div className={styles.modes} role="group" aria-label="Jui membaca">
-          <button type="button" aria-pressed={mode === "page"} onClick={() => setMode("page")}>
-            Halaman ini
-          </button>
-          <button type="button" aria-pressed={mode === "general"} onClick={() => setMode("general")}>
-            Umum
-          </button>
-        </div>
+        <Segmented
+          label="Jui membaca"
+          size="sm"
+          options={[
+            { value: "page", label: "Halaman ini" },
+            { value: "general", label: "Umum" },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
       )}
 
       <div ref={listRef} className={styles.messages} tabIndex={-1} role="log" aria-label="Percakapan" aria-busy={busy}>

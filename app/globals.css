@@ -257,6 +257,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .btn .arrow { display: inline-block; transition: transform 200ms var(--ease-out); }
 .btn:hover .arrow, a:hover > .arrow { transform: translateX(3px); }
 
+.btn-primary { background: var(--action-primary); color: var(--action-on-primary); }
+.btn-secondary { background: var(--surface-page); color: var(--text-primary); }
+.btn-primary, .btn-secondary { justify-content: center; line-height: 17px; }
+.btn-primary:hover, .btn-secondary:hover { transform: translateY(-1px); }
+.btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
 .btn-soft { background: var(--blue-soft); color: var(--blue); }
 .btn-soft:hover { background: #d4e7fa; }
 .btn-amber { background: var(--amber); color: var(--navy); }

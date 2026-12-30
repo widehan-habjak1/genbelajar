@@ -5,6 +5,9 @@
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .titles h1 { color: inherit; line-height: 1.2; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 14px; font-weight: 600; line-height: 1.45; }
+.crumbs a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.band :focus-visible { outline-color: var(--text-on-band); }
 .subtitle { font-size: 17px; line-height: 1.45; }
 .head[data-size="hero"] { align-items: center; }
 .head[data-size="hero"] .titles { gap: 6px; }
