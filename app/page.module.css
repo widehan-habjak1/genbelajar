@@ -1,5 +1,4 @@
-/* Beranda (Figma: "GenBelajar — Expanded") — latar putih */
-:global(body):has(.page) { background: #fff; }
+/* Beranda (Figma: "GenBelajar — Expanded") */
 
 /* Ruang di bawah supaya kartu Jui melayang tidak menutupi konten terakhir saat di-scroll ke bawah */
 .page { position: relative; }

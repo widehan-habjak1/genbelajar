@@ -1,45 +1,129 @@
 /* ============================================================
-   GenBelajar — design tokens (dari Figma "GenBelajar Design")
+   GenBelajar v3 — design tokens (Figma "GenBelajar v3 — Jalur Belajar")
+   Komponen selalu memakai token, bukan hex langsung.
+   Teks di atas --brand-yellow selalu --brand-navy.
    ============================================================ */
 :root {
-  --navy: #0e294f;
-  --navy-deep: #06285b;
-  --ink: #212e40;
-  --muted: #5f6b7a; /* digelapkan dari #75808f agar lolos kontras AA */
-  --line: #e3e8ed;
-  --bg: #f7fafc;
-  --surface: #ffffff;
+  color-scheme: light;
 
-  --blue: #1a6bb0; /* digelapkan dari #1f7ac7 agar lolos kontras AA */
-  --green-text: #137a4d;
-  --orange-text: #a95000;
-  --blue-soft: #e3f0fc;
-  --blue-tint: #e4eff8;
-  --green: #1fa66b;
-  --green-soft: #e3f7ed;
-  --green-tint: #e4f4ed;
-  --orange: #ff8c2e;
-  --orange-soft: #fff2e0;
-  --orange-tint: #fff1e6;
-  --purple: #7a61d4;
-  --purple-tint: #efecfa;
+  --brand-navy: #0e294f;
+  --brand-blue: #1f7ac7;
+  --brand-yellow: #ffc21b;
+  --brand-yellow-soft: #fff5d6;
+  --surface-page: #f5f7fa;
+  --surface-card: #ffffff;
+  --surface-band: #ffc21b;
+  --border-default: #e3e8ed;
+  --text-primary: #0e294f;
+  --text-secondary: #6b7686;
+  --text-inverse: #ffffff;
+  --text-on-band: #0e294f;
+  --action-primary: #0e294f;
+  --action-on-primary: #ffffff;
+  --status-blue-soft: #e3f0fc;
+  --status-green: #1fa66b;
+  --status-green-soft: #e4f4ed;
+  --status-orange: #f07a1a;
+  --status-orange-soft: #fff1e6;
+  --status-purple: #7a61d4;
+  --status-purple-soft: #efecfa;
 
-  --sun: #ffc21b; /* sidebar */
-  --amber: #ffba14; /* tombol utama */
+  /* Tambahan di luar Figma: versi khusus teks yang lolos kontras AA (4,5:1).
+     Warna status di atas tetap dipakai untuk ikon, bar, dan bidang. */
+  --text-secondary-strong: #5f6b7a; /* teks sekunder langsung di atas --surface-page */
+  --status-blue-text: #1a6bb0;
+  --status-green-text: #137a4d;
+  --status-orange-text: #a95000;
+  --status-purple-text: #6a50c8;
+
+  /* Bentuk & jarak */
+  --radius-card: 24px;
+  --radius-pill: 999px;
+  --space-page: 48px;
+  --space-gap: 24px;
+  --space-card: 24px;
+
+  /* Font */
+  --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-jakarta), var(--font-body);
+
+  /* Easing */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Disiapkan dari awal, belum ada tombol untuk mengaktifkannya. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --brand-navy: #1d3b6e;
+  --brand-blue: #6fb4ee;
+  --brand-yellow: #ffc21b;
+  --brand-yellow-soft: #3a3115;
+  --surface-page: #0a1526;
+  --surface-card: #12203a;
+  --surface-band: #12284d;
+  --border-default: #263756;
+  --text-primary: #eef3fa;
+  --text-secondary: #9fb0c8;
+  --text-inverse: #ffffff;
+  --text-on-band: #ffffff;
+  --action-primary: #ffc21b;
+  --action-on-primary: #0e294f;
+  --status-blue-soft: #16304f;
+  --status-green: #4cc38f;
+  --status-green-soft: #143a30;
+  --status-orange: #ff9d52;
+  --status-orange-soft: #3d2a1c;
+  --status-purple: #a994f2;
+  --status-purple-soft: #2a2650;
+
+  --text-secondary-strong: #9fb0c8;
+  --status-blue-text: #6fb4ee;
+  --status-green-text: #4cc38f;
+  --status-orange-text: #ff9d52;
+  --status-purple-text: #a994f2;
+}
+
+/* Alias nama lama → token v3, supaya halaman yang belum dirombak tetap jalan.
+   Jangan dipakai di kode baru; hapus setelah semua halaman pindah. */
+:root {
+  --navy: var(--brand-navy);
+  --navy-deep: var(--brand-navy);
+  --ink: var(--text-primary);
+  --muted: var(--text-secondary-strong);
+  --line: var(--border-default);
+  --bg: var(--surface-page);
+  --surface: var(--surface-card);
+  --blue: var(--status-blue-text);
+  --blue-soft: var(--status-blue-soft);
+  --blue-tint: var(--status-blue-soft);
+  --green: var(--status-green);
+  --green-text: var(--status-green-text);
+  --green-soft: var(--status-green-soft);
+  --green-tint: var(--status-green-soft);
+  --orange: var(--status-orange);
+  --orange-text: var(--status-orange-text);
+  --orange-soft: var(--status-orange-soft);
+  --orange-tint: var(--status-orange-soft);
+  --purple: var(--status-purple);
+  --purple-tint: var(--status-purple-soft);
+  --sun: var(--surface-band);
+  --amber: var(--brand-yellow);
+  --font: var(--font-body);
+
+  /* Hanya untuk Hero & Sidebar lama */
   --hero-art: #1f4a7a;
   --hero-eyebrow: #b2cceb;
   --hero-text: #d4e0f0;
-
   --sidebar-w: 260px;
   --sidebar-w-collapsed: 110px;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --font: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-.tone-blue { --tone: var(--blue); --tone-text: var(--blue); --tone-bg: var(--blue-tint); }
-.tone-orange { --tone: var(--orange); --tone-text: var(--orange-text); --tone-bg: var(--orange-tint); }
-.tone-green { --tone: var(--green); --tone-text: var(--green-text); --tone-bg: var(--green-tint); }
-.tone-purple { --tone: var(--purple); --tone-text: var(--purple); --tone-bg: var(--purple-tint); }
+.tone-blue { --tone: var(--brand-blue); --tone-text: var(--status-blue-text); --tone-bg: var(--status-blue-soft); }
+.tone-orange { --tone: var(--status-orange); --tone-text: var(--status-orange-text); --tone-bg: var(--status-orange-soft); }
+.tone-green { --tone: var(--status-green); --tone-text: var(--status-green-text); --tone-bg: var(--status-green-soft); }
+.tone-purple { --tone: var(--status-purple); --tone-text: var(--status-purple-text); --tone-bg: var(--status-purple-soft); }
 
 *,
 *::before,
@@ -48,18 +132,19 @@
 html, body { margin: 0; padding: 0; }
 
 body {
-  font-family: var(--font);
-  color: var(--ink);
-  background: var(--bg);
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background: var(--surface-page);
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3 { font-family: var(--font-display); }
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; }
 
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--status-blue-text); outline-offset: 2px; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -101,25 +186,35 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
    Shared building blocks
    ============================================================ */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  background: var(--surface-card);
+  border-radius: var(--radius-card);
 }
 
-.card-pad { padding: 22px 24px; }
+.card-pad { padding: var(--space-card); }
 
 .card-hover {
-  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
 .card-hover:hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 24px -12px rgba(14, 41, 79, 0.25);
-  border-color: #d3dce6;
 }
 
-.title-lg { font-size: 22px; font-weight: 600; color: var(--navy); }
-.title-md { font-size: 18px; font-weight: 600; color: var(--navy); }
-.title-sm { font-size: 17px; font-weight: 600; color: var(--navy); }
+/* Judul v3: Plus Jakarta Sans 800, rapat -0.02em hanya di atas 22px */
+.title-hero, .title-page, .title-card, .title-lg, .title-md, .title-sm, .number-lg {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.title-hero { font-size: 48px; line-height: 1.1; letter-spacing: -0.02em; }
+.title-page { font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; }
+.title-card { font-size: 20px; line-height: 1.3; }
+.number-lg { letter-spacing: -0.02em; }
+
+/* Ukuran lama, dipakai halaman yang belum dirombak */
+.title-lg { font-size: 22px; }
+.title-md { font-size: 18px; }
+.title-sm { font-size: 17px; }
 
 .icon-tile {
   display: grid;
@@ -167,6 +262,9 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 11px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   transition: transform 150ms var(--ease-out), filter 150ms, background-color 150ms;
@@ -267,6 +365,8 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* Semua gerakan masuk diganti fade singkat */
+  .reveal, .page-enter { animation: fade-in 100ms ease-out both !important; }
 }
 
 @media (max-width: 640px) {
