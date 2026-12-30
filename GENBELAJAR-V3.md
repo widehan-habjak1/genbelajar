@@ -152,7 +152,7 @@ Kalau `prefers-reduced-motion: reduce` aktif, semua gerakan diganti fade 100 ms 
 - [x] 0. Audit kode lama, buat branch `redesign-v3`
 - [x] 1. Token warna, font, dan gaya dasar
 - [x] 2. `TopNav` dan `PageShell`
-- [ ] 3. Hero Dashboard dan `HeroStats`, statis dulu
+- [x] 3. Hero Dashboard dan `HeroStats`, statis dulu
 - [ ] 4. Kartu chat Jui dan briefing, tampilan saja
 - [ ] 5. `LearningPath`, statis dulu
 - [ ] 6. Sisa kartu Dashboard

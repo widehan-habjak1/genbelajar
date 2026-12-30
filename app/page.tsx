@@ -1,40 +1,16 @@
 import Link from "next/link";
-import CountUp from "@/components/CountUp";
 import Icon from "@/components/Icon";
 import PageShell from "@/components/PageShell";
 import ProgressBar from "@/components/ProgressBar";
+import HeroStats from "@/components/home/HeroStats";
 import { Greeting, SummaryPrompt, TodayAgenda, TodayLabel, TodoPanel } from "@/components/home/HomeWidgets";
-import { courses, student, type Tone } from "@/lib/data";
+import { courses, heroMessage, student } from "@/lib/data";
 import styles from "./page.module.css";
-
-const metrics: { label: string; value: string; sub: string; icon: string; tone: Tone }[] = [
-  { label: "Materi selesai", value: "12", sub: "dari 18", icon: "\uE02F", tone: "blue" },
-  { label: "Tugas aktif", value: "2", sub: "perlu dikumpulkan", icon: "\uE2E6", tone: "green" },
-  { label: "Waktu belajar", value: "4j 20m", sub: "minggu ini", icon: "\uE8B5", tone: "orange" },
-  { label: "Poin belajar", value: "860", sub: "total poin", icon: "\uE8D0", tone: "purple" },
-];
 
 export default function HomePage() {
   return (
-    <PageShell size="hero" title={<Greeting name={student.firstName} />} subtitle="Siap lanjut belajar hari ini?">
+    <PageShell size="hero" title={<Greeting name={student.firstName} />} subtitle={heroMessage} action={<HeroStats />}>
       <SummaryPrompt />
-
-      <section className={styles.metrics} aria-label="Ringkasan belajar">
-        {metrics.map((m, i) => (
-          <div key={m.label} className={`card card-hover tone-${m.tone} ${styles.metric} reveal`} style={{ ["--i" as string]: 3 + i }}>
-            <span className={`icon-tile ${styles.metricIcon}`}>
-              <Icon code={m.icon} size={19} />
-            </span>
-            <div>
-              <p className={styles.metricLabel}>{m.label}</p>
-              <p className={styles.metricValue}>
-                <CountUp value={m.value} />
-              </p>
-              <p className={styles.metricSub}>{m.sub}</p>
-            </div>
-          </div>
-        ))}
-      </section>
 
       <div className={styles.lower}>
         <div className={styles.leftCol}>

@@ -6,11 +6,16 @@
 .titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .titles h1 { color: inherit; line-height: 1.2; }
 .subtitle { font-size: 17px; line-height: 1.45; }
+.head[data-size="hero"] { align-items: center; }
 .head[data-size="hero"] .titles { gap: 6px; }
 .head[data-size="hero"] .subtitle { font-size: 18px; }
 
 .body { position: relative; margin-top: -72px; padding-bottom: 112px; }
 
+/* Sapaan + infografis tidak muat sebaris */
+@media (max-width: 1360px) {
+  .head[data-size="hero"] { flex-direction: column; align-items: flex-start; }
+}
 @media (max-width: 1099px) {
   .inner { padding-inline: 24px; }
   .band { padding-top: 28px; }

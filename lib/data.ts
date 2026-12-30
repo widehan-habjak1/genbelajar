@@ -42,6 +42,24 @@ export const notifications = [
   { icon: "\uE7F4", text: "Pengumuman baru dari wali kelas" },
 ];
 
+/** Pesan di bawah sapaan Dashboard. */
+export const heroMessage = "Tinggal dua materi lagi sebelum kuis Matematika hari Sabtu.";
+
+/** Infografis Dashboard. Total waktu dan streak dihitung dari `week` (hari terakhir paling akhir). */
+export const studyStats = {
+  lessonsDone: 12,
+  lessonsTotal: 18,
+  week: [
+    { day: "Senin", minutes: 45 },
+    { day: "Selasa", minutes: 70 },
+    { day: "Rabu", minutes: 0 },
+    { day: "Kamis", minutes: 50 },
+    { day: "Jumat", minutes: 25 },
+    { day: "Sabtu", minutes: 45 },
+    { day: "Minggu", minutes: 25 },
+  ],
+};
+
 export type Course = {
   id: string;
   name: string;
