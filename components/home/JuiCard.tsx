@@ -15,9 +15,8 @@ import SummaryProgress, { STEPS, type Progress, type StepId, type SummaryMode } 
 type Mode = "tanya" | SummaryMode;
 type Status = { kind: "idle" } | { kind: "loading" } | { kind: "done"; note: SavedNote } | { kind: "error"; message: string };
 
-const MAX_PDF = 50 * 1024 * 1024; // dibaca di browser, yang dikirim cuma teksnya
-const MAX_PDF_UPLOAD = 4 * 1024 * 1024; // PDF hasil scan dikirim utuh; batas body Vercel 4,5 MB
-const MIN_PDF_TEXT = 200;
+const MAX_PDF = 50 * 1024 * 1024; // dibaca di browser, yang dikirim cuma teks dan foto halaman bergambar
+const MAX_PDF_UPLOAD = 4 * 1024 * 1024; // cadangan kalau browser gagal membaca PDF; batas body Vercel 4,5 MB
 const folderName = (n: SavedNote) => courses.find((c) => c.id === n.folderId)?.name ?? n.folderName ?? "Lainnya";
 const newNoteId = () => `ai-${Date.now().toString(36)}`;
 const nowMs = () => Date.now();
@@ -174,16 +173,23 @@ export default function JuiCard() {
     setStatus({ kind: "loading" });
     try {
       if (file) {
-        const { extractPdfText } = await import("@/lib/pdfText");
-        const pdf = await extractPdfText(file, (page, total) => setProgress((p) => (p ? { ...p, pdf: { page, total } } : p))).catch(() => null);
-        if (pdf && pdf.chars >= MIN_PDF_TEXT) {
+        const { extractPdf } = await import("@/lib/pdfText");
+        const pdf = await extractPdf(file, (page, total) => setProgress((p) => (p ? { ...p, pdf: { page, total } } : p))).catch((err: unknown) => {
+          const kind = err instanceof Error ? err.name : "";
+          if (kind === "PasswordException") throw new Error("PDF ini dikunci dengan kata sandi. Buka kuncinya dulu, lalu unggah lagi.");
+          if (kind === "InvalidPDFException") throw new Error("PDF ini rusak atau unduhannya belum selesai. Unduh ulang dari eLecta, lalu coba lagi.");
+          return null;
+        });
+        if (pdf) {
           body.set("pdfText", pdf.text);
           body.set("fileName", file.name);
+          for (const { page, blob } of pdf.images) body.append("pdfImage", blob, `${page}.jpg`);
           if (pdf.pages < pdf.totalPages) body.set("pdfNote", `dibaca ${pdf.pages} dari ${pdf.totalPages} halaman`);
+          else if (pdf.unseen > 0) body.set("pdfNote", `${pdf.unseen} halaman gambar belum terbaca`);
         } else if (file.size <= MAX_PDF_UPLOAD) {
           body.set("file", file);
         } else {
-          throw new Error("PDF ini sepertinya hasil scan (tanpa teks) dan lebih dari 4 MB. Kompres dulu atau pakai PDF yang teksnya bisa diblok.");
+          throw new Error("PDF ini tidak bisa dibaca. Coba simpan ulang atau unggah per bab.");
         }
       }
       if (mode === "pdf") go("analyze");

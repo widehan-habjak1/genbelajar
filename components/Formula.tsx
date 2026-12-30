@@ -9,7 +9,8 @@ import styles from "./Formula.module.css";
 type Props = { plain: string; latex?: string; alt?: boolean };
 
 // Baris ganda (\\) di luar environment dibungkus "gathered" supaya rata tengah per baris.
-const wrap = (tex: string) => (tex.includes("\\\\") && !tex.includes("\\begin") ? `\\begin{gathered}${tex}\\end{gathered}` : tex);
+const ENVIRONMENT = /\\begin\{(\w+\*?)\}[\s\S]*?\\end\{\1\}/g;
+const wrap = (tex: string) => (tex.replace(ENVIRONMENT, "").includes("\\\\") ? `\\begin{gathered}${tex}\\end{gathered}` : tex);
 
 /** Kotak rumus di Catatan Materi: tampilan LaTeX (KaTeX) dengan tombol ke versi teks biasa. */
 export default function Formula({ plain, latex, alt }: Props) {

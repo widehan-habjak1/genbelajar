@@ -1,5 +1,6 @@
 import { openai } from "@ai-sdk/openai";
 import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from "ai";
+import { isQuotaError, JUI_OFF } from "@/lib/juiError";
 import { cleanProfile, cleanTaskStatus, pageContext, studentContext, type NoteDigest } from "@/lib/studentContext";
 
 // Model OpenAI untuk Jui · Tanya. Bisa diganti lewat OPENAI_MODEL di .env.local.
@@ -26,7 +27,7 @@ function cleanNotes(raw: unknown): NoteDigest[] {
           {
             folderId: n.folderId.slice(0, 20),
             title: n.title.slice(0, 120),
-            headings: (n.headings as unknown[]).filter((h): h is string => typeof h === "string").slice(0, 6).map((h) => h.slice(0, 80)),
+            headings: (n.headings as unknown[]).filter((h): h is string => typeof h === "string").slice(0, 14).map((h) => h.slice(0, 80)),
           },
         ]
       : [],
@@ -56,6 +57,6 @@ export async function POST(req: Request) {
   });
 
   return createUIMessageStreamResponse({
-    stream: toUIMessageStream({ stream: result.stream }),
+    stream: toUIMessageStream({ stream: result.stream, onError: (err) => (isQuotaError(err) ? JUI_OFF : "Jui gagal menjawab.") }),
   });
 }

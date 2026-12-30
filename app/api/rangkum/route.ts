@@ -2,6 +2,7 @@ import { openai } from "@ai-sdk/openai";
 import { isStepCount, Output, streamText, type ModelMessage } from "ai";
 import { z } from "zod";
 import { courses, tasks } from "@/lib/data";
+import { isQuotaError, JUI_OFF } from "@/lib/juiError";
 import { cleanProfile, studentContext } from "@/lib/studentContext";
 
 // Jui · Rangkum di Beranda (pasangan Jui · Tanya di /genjuai): ubah PDF / tugas / video YouTube / topik menjadi catatan materi.
@@ -11,7 +12,9 @@ const MODEL = process.env.OPENAI_SUMMARY_MODEL ?? process.env.OPENAI_MODEL ?? "g
 
 const MAX_PDF_BYTES = 4 * 1024 * 1024; // batas body Vercel Functions 4,5 MB
 const MAX_TEXT = 4000;
+const MAX_SECTIONS = 14; // cukup untuk satu bab buku; kalau terlalu kecil, bagian akhir dokumen hilang
 const MAX_PDF_CHARS = 100_000; // teks hasil ekstraksi pdf.js di browser
+const MAX_PDF_IMAGES = 40; // foto halaman yang isinya gambar (lib/pdfText.ts)
 
 // Nama lain yang sering dipakai untuk mapel yang sudah ada.
 const ALIASES: Record<string, string> = {
@@ -56,13 +59,16 @@ const noteSchema = z.object({
       }),
     )
     .min(2)
-    .max(6),
-  related: z.array(z.string()).max(4).describe("topik terkait untuk dipelajari berikutnya"),
+    .max(MAX_SECTIONS),
+  related: z.array(z.string()).max(5).describe("5 nama topik terkait untuk dipelajari berikutnya, masing-masing maks 6 kata"),
 });
 
 const rules = `Kamu adalah Jui (mode Rangkum), perangkum materi di aplikasi GenBelajar. Ubah sumber yang diberikan menjadi catatan belajar yang rapi untuk siswa.
 - Bahasa Indonesia yang jelas dan padat. Fokus pada konsep inti, definisi, rumus, dan contoh singkat.
 - Tulis setiap rumus dua kali: LaTeX (formula.latex) dan teks biasa (formula.plain). Keterangan variabel boleh ikut sebagai baris tambahan. Jangan mengarang fakta yang tidak ada di sumber; bila sumber minim, tulis konsep umum topik tersebut sesuai kurikulum.
+- Untuk PDF: rangkum SELURUH dokumen dari halaman pertama sampai terakhir. Sebelum menulis, daftar dulu semua subbab dan tujuan pembelajarannya, lalu bagi rata ke paling banyak ${MAX_SECTIONS} bagian; gabungkan subbab yang berdekatan bila perlu. Dokumen pendek cukup beberapa bagian. Topik yang ada di dokumen harus dirangkum, jangan cuma disebut di "related".
+- Untuk PDF berisi kumpulan soal: rangkum konsep dan rumus yang dibutuhkan semua soal, bukan jawabannya.
+- Lewati doa pembuka, identitas tutor, tata tertib, dan penutup.
 - Untuk tugas: buat catatan materi yang dibutuhkan untuk mengerjakannya, BUKAN jawaban tugasnya.
 - "subject" = nama mata pelajaran materinya. Pakai nama dari daftar mapel siswa bila cocok (${courses.map((c) => c.name).join(", ")}); bila tidak cocok (mis. Kimia, Biologi, Geografi), tulis nama mapel yang tepat, jangan dipaksakan ke mapel lain.`;
 
@@ -72,6 +78,10 @@ const clean = (t: string) =>
     .replace(/\s*\(\[[^\]]*\]\([^)]*\)\)/g, "")
     .replace(/\[([^\]]+)\]\((?:https?:)?[^)]*\)/g, "$1")
     .trim();
+
+/** Model kadang menempelkan teks rusak di item terakhir daftar, jadi minta 5, buang yang tidak wajar, pakai 3 pertama. */
+const cleanRelated = (items: string[]) =>
+  items.slice(0, 4).map(clean).filter((t) => t.length > 0 && t.length <= 70 && !/[*_{}<>\[\]|\\]|\.json/i.test(t) && t.split("(").length === t.split(")").length).slice(0, 3);
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
@@ -115,8 +125,27 @@ export async function POST(req: Request) {
   if (mode === "pdf" && pdfText) {
     const name = String(form.get("fileName") ?? "materi.pdf").slice(0, 120);
     const note = String(form.get("pdfNote") ?? "").slice(0, 60);
-    content = `Rangkum materi dari teks PDF "${name}"${note ? ` (${note})` : ""} berikut menjadi catatan.${extra}\n\n<pdf>\n${pdfText}\n</pdf>`;
-    source = `PDF: ${name}`;
+    const images = form
+      .getAll("pdfImage")
+      .filter((f): f is File => f instanceof File && f.type === "image/jpeg")
+      .slice(0, MAX_PDF_IMAGES);
+    if (images.reduce((sum, f) => sum + f.size, 0) > MAX_PDF_BYTES) return fail("Gambar di PDF ini terlalu besar. Coba unggah per bab.");
+    const seen = images.length
+      ? "\nHalaman yang teksnya sedikit dilampirkan sebagai gambar. Baca juga tulisan, tabel, rumus, dan diagram di gambarnya, lalu rangkum bersama teksnya."
+      : "";
+    content = [
+      {
+        type: "text",
+        text: `Rangkum materi dari teks PDF "${name}"${note ? ` (${note})` : ""} berikut menjadi catatan.${seen}${extra}\n\n<pdf>\n${pdfText}\n</pdf>`,
+      },
+    ];
+    for (const image of images) {
+      content.push(
+        { type: "text", text: `Gambar halaman ${parseInt(image.name, 10) || "?"}:` },
+        { type: "file", data: new Uint8Array(await image.arrayBuffer()), mediaType: "image/jpeg" },
+      );
+    }
+    source = `PDF: ${name}${note ? ` (${note})` : ""}`;
   } else if (mode === "pdf") {
     const file = form.get("file");
     if (!(file instanceof File) || file.type !== "application/pdf") return fail("Pilih file PDF dulu.");
@@ -150,6 +179,7 @@ export async function POST(req: Request) {
     async start(controller) {
       const send = (event: object) => controller.enqueue(enc.encode(JSON.stringify(event) + "\n"));
       let searched = false;
+      let quota = false;
       try {
         const result = streamText({
           model: openai(MODEL),
@@ -157,7 +187,7 @@ export async function POST(req: Request) {
           messages: [{ role: "user", content }],
           output: Output.object({ schema: noteSchema }),
           ...(useWeb ? { tools: { web_search: openai.tools.webSearch({}) }, stopWhen: isStepCount(3) } : {}),
-          maxOutputTokens: 2400,
+          maxOutputTokens: 9000,
           abortSignal: req.signal,
           onChunk: ({ chunk }) => {
             if (!searched && chunk.type === "tool-call") {
@@ -165,7 +195,10 @@ export async function POST(req: Request) {
               send({ t: "stage", stage: "search" });
             }
           },
-          onError: ({ error }) => console.error("[rangkum]", error),
+          onError: ({ error }) => {
+            quota ||= isQuotaError(error);
+            console.error("[rangkum]", error);
+          },
         });
 
         let last = "";
@@ -195,12 +228,12 @@ export async function POST(req: Request) {
               body: clean(s.body),
               ...(s.formula ? { formula: clean(s.formula.plain), formulaLatex: s.formula.latex.trim() } : {}),
             })),
-            related: output.related.map(clean),
+            related: cleanRelated(output.related),
           },
         });
       } catch (err) {
         console.error("[rangkum]", err);
-        send({ t: "error", error: "Gagal merangkum materi. Coba lagi sebentar lagi." });
+        send({ t: "error", error: quota || isQuotaError(err) ? JUI_OFF : "Gagal merangkum materi. Coba lagi sebentar lagi." });
       } finally {
         controller.close();
       }

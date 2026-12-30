@@ -11,6 +11,7 @@ import { emptyChat, groupChats, newChatId, textOf, titleFrom, useJuiChats, type 
 import { todayIso } from "@/lib/profile";
 import { useClientValue } from "@/lib/useClientValue";
 import JuiSide from "./JuiSide";
+import { JUI_OFF } from "@/lib/juiError";
 import styles from "./page.module.css";
 
 type PaneProps = {
@@ -70,7 +71,7 @@ function ChatPane({ chat, onSave, input, setInput, inputRef }: PaneProps) {
         {error && (
           <JuiBubble>
             <div role="alert">
-              <p>Maaf, Jui gagal menjawab. Cek koneksimu lalu coba lagi.</p>
+              <p>{error.message === JUI_OFF ? JUI_OFF : "Maaf, Jui gagal menjawab. Cek koneksimu lalu coba lagi."}</p>
               <button type="button" className={styles.retry} onClick={retry}>
                 Coba lagi
               </button>

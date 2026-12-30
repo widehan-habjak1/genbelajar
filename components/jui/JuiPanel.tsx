@@ -8,6 +8,7 @@ import Segmented from "@/components/Segmented";
 import { emptyChat, textOf, useJuiChats } from "@/lib/juiChats";
 import RichText from "./RichText";
 import { useJuiConversation } from "./useJuiConversation";
+import { JUI_OFF } from "@/lib/juiError";
 import styles from "./JuiPanel.module.css";
 
 /** Isi panel Jui melayang. Satu percakapan per halaman, tersimpan di riwayat halaman Jui. */
@@ -94,7 +95,7 @@ export default function JuiPanel({ page, open, onClose }: { page?: string; open:
         )}
         {error && (
           <div className={styles.jui} role="alert">
-            <p>Maaf, Jui gagal menjawab. Cek koneksimu lalu coba lagi.</p>
+            <p>{error.message === JUI_OFF ? JUI_OFF : "Maaf, Jui gagal menjawab. Cek koneksimu lalu coba lagi."}</p>
             <button type="button" className={styles.retry} onClick={retry}>
               Coba lagi
             </button>
