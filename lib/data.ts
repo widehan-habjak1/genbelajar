@@ -84,12 +84,67 @@ export type Course = {
 };
 
 export const courses: Course[] = [
-  { id: "mtk", name: "Matematika", topic: "Persamaan Kuadrat", chapter: "Bab 3", lessons: 8, progress: 72, icon: "\uE24A", tone: "blue", required: true, favorite: true },
-  { id: "bindo", name: "Bahasa Indonesia", topic: "Teks Argumentasi", chapter: "Bab 2", lessons: 6, progress: 45, icon: "\uE8E2", tone: "orange", required: true, favorite: false },
-  { id: "ppkn", name: "Pendidikan Pancasila", topic: "Hak & Kewajiban", chapter: "Bab 2", lessons: 5, progress: 30, icon: "\uE84F", tone: "green", required: true, favorite: false },
+  { id: "mtk", name: "Matematika", topic: "Persamaan Kuadrat", chapter: "Bab 3", lessons: 8, progress: 75, icon: "\uE24A", tone: "blue", required: true, favorite: true },
+  { id: "bindo", name: "Bahasa Indonesia", topic: "Teks Argumentasi", chapter: "Bab 2", lessons: 11, progress: 45, icon: "\uE8E2", tone: "orange", required: true, favorite: false },
+  { id: "ppkn", name: "Pendidikan Pancasila", topic: "Hak & Kewajiban", chapter: "Bab 2", lessons: 10, progress: 30, icon: "\uE84F", tone: "green", required: true, favorite: false },
   { id: "agama", name: "Pendidikan Agama", topic: "Akhlak & Ibadah", chapter: "Bab 4", lessons: 9, progress: 84, icon: "\uE666", tone: "purple", required: true, favorite: true },
   { id: "bing", name: "Bahasa Inggris", topic: "Reading & Writing", chapter: "Bab 3", lessons: 7, progress: 56, icon: "\uE894", tone: "blue", required: false, favorite: false },
   { id: "info", name: "Informatika", topic: "Algoritma Dasar", chapter: "Bab 1", lessons: 10, progress: 22, icon: "\uE86F", tone: "orange", required: false, favorite: true },
+];
+
+export type LessonStatus = "done" | "current" | "next" | "quiz";
+export type Lesson = { title: string; status: LessonStatus; note?: string };
+
+/** Jalur materi bab yang sedang berjalan. Judul bab diambil dari `courses`, persen dihitung dari materi selesai.
+    Isi Matematika dari Figma; Bahasa Indonesia dan Pancasila contoh, belum ada di Figma. */
+export const chapterPaths: { courseId: string; lessons: Lesson[] }[] = [
+  {
+    courseId: "mtk",
+    lessons: [
+      { title: "Bentuk umum", status: "done" },
+      { title: "Memfaktorkan", status: "done" },
+      { title: "Kuadrat sempurna", status: "done" },
+      { title: "Rumus ABC", status: "done" },
+      { title: "Diskriminan", status: "done" },
+      { title: "Jumlah dan hasil kali akar", status: "done" },
+      { title: "Menyusun persamaan baru", status: "current" },
+      { title: "Soal cerita", status: "next" },
+      { title: "Kuis Bab 3", note: "Sabtu, 26 Des", status: "quiz" },
+    ],
+  },
+  {
+    courseId: "bindo",
+    lessons: [
+      { title: "Pengertian argumentasi", status: "done" },
+      { title: "Fakta dan opini", status: "done" },
+      { title: "Struktur teks", status: "done" },
+      { title: "Tesis", status: "done" },
+      { title: "Jenis argumen", status: "done" },
+      { title: "Data pendukung", status: "current" },
+      { title: "Penegasan ulang", status: "next" },
+      { title: "Konjungsi kausalitas", status: "next" },
+      { title: "Kalimat efektif", status: "next" },
+      { title: "Menyusun kerangka", status: "next" },
+      { title: "Menulis teks", status: "next" },
+      { title: "Kuis Bab 2", note: "Belum dijadwalkan", status: "quiz" },
+    ],
+  },
+  {
+    courseId: "ppkn",
+    lessons: [
+      { title: "Pengertian hak", status: "done" },
+      { title: "Pengertian kewajiban", status: "done" },
+      { title: "Hak dalam UUD 1945", status: "done" },
+      { title: "Kewajiban dalam UUD 1945", status: "current" },
+      { title: "Hak asasi manusia", status: "next" },
+      { title: "Hak dan tanggung jawab", status: "next" },
+      { title: "Pelanggaran hak", status: "next" },
+      { title: "Pengingkaran kewajiban", status: "next" },
+      { title: "Peran warga negara", status: "next" },
+      { title: "Studi kasus", status: "next" },
+      { title: "Kuis Bab 2", note: "Belum dijadwalkan", status: "quiz" },
+    ],
+  },
 ];
 
 export type TaskStatus = "belum" | "dikerjakan" | "belum-mulai" | "terkumpul";
@@ -202,7 +257,7 @@ export const classSchedule: { time: string; subject: string; room: string; type:
 ];
 
 export const modules: { name: string; topic: string; progress: number; tone: Tone }[] = [
-  { name: "Matematika", topic: "Persamaan Kuadrat", progress: 72, tone: "blue" },
+  { name: "Matematika", topic: "Persamaan Kuadrat", progress: 75, tone: "blue" },
   { name: "Bahasa Indonesia", topic: "Teks Argumentasi", progress: 45, tone: "orange" },
   { name: "Pendidikan Pancasila", topic: "Hak & Kewajiban", progress: 30, tone: "green" },
   { name: "Informatika", topic: "Algoritma Dasar", progress: 22, tone: "purple" },

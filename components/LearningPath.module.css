@@ -1,0 +1,93 @@
+/* Figma: Kanvas jalur 119:55 */
+.wrap { container-type: inline-size; width: 100%; }
+.canvas { position: relative; max-width: 1000px; height: var(--h); }
+
+.road { position: absolute; inset: 0; overflow: visible; stroke-linecap: round; }
+.done { stroke: var(--brand-yellow); stroke-width: 16px; }
+.ahead { stroke: var(--border-default); stroke-width: 6px; stroke-dasharray: 2 14.3; }
+
+.list { margin: 0; padding: 0; list-style: none; }
+.stop {
+  --size: 44px;
+  position: absolute;
+  left: var(--x);
+  top: calc(var(--y) - var(--size) / 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 15.6%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.stop[data-status="current"] { --size: 76px; }
+.stop[data-status="quiz"] { --size: 52px; }
+
+.node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--brand-navy);
+  color: var(--text-inverse);
+  font-size: 15px;
+  font-weight: 600;
+}
+.stop[data-status="current"] .node { background: var(--brand-yellow); border: 4px solid var(--brand-navy); color: var(--brand-navy); }
+.stop[data-status="next"] .node { background: var(--surface-card); border: 3px solid var(--border-default); color: var(--text-secondary); }
+.stop[data-status="quiz"] .node { background: var(--status-purple-soft); border: 2px solid var(--status-purple); color: var(--status-purple); }
+
+.text { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.label { width: 100%; font-size: 14px; font-weight: 500; line-height: 1.35; overflow-wrap: break-word; }
+/* Label di titik belokan dipersempit supaya tidak menyentuh garis */
+.stop[data-turn] .label { max-width: 132px; }
+.stop[data-status="current"] .label { font-weight: 600; }
+.stop[data-status="next"] .label { color: var(--text-secondary); }
+.note { display: block; }
+
+.cta { gap: 8px; padding: 12px 20px; line-height: 1.4; background: var(--action-primary); color: var(--action-on-primary); }
+.cta:hover { filter: brightness(1.2); }
+.ctaIcon { color: var(--brand-yellow); }
+[data-theme="dark"] .ctaIcon { color: inherit; }
+
+/* Label bisa jadi 3 baris: rapatkan supaya tombol tidak menyentuh baris berikutnya */
+@container (max-width: 799px) {
+  .text { gap: 6px; }
+}
+
+/* Wadah sempit: jalur vertikal, teks di kanan titik */
+@container (max-width: 679px) {
+  .canvas { height: auto; }
+  .road { display: none; }
+  .stop {
+    --col: 56px;
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    align-items: flex-start;
+    width: 100%;
+    min-height: 76px;
+    transform: none;
+    text-align: left;
+  }
+  .stop[data-status="current"] { --size: 56px; }
+  .stop:last-child { min-height: 0; }
+  .node { margin: calc((var(--col) - var(--size)) / 2); }
+  .text { gap: 12px; align-items: flex-start; padding: 18px 0 20px; }
+  .stop[data-turn] .label { max-width: none; }
+  .stop:last-child .text { padding-bottom: 0; }
+
+  .stop:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--col) / 2);
+    bottom: calc(var(--col) / -2);
+    left: calc(var(--col) / 2);
+    border-left: 6px dotted var(--border-default);
+    transform: translateX(-50%);
+  }
+  .stop[data-reached]::before { border-left: 12px solid var(--brand-yellow); }
+}

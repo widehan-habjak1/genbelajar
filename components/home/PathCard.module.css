@@ -1,0 +1,35 @@
+/* Figma: Jalur belajar 119:41 */
+.card { display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 24px 32px 28px; }
+
+.subjects { display: flex; flex-wrap: wrap; gap: 8px; }
+.subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-page);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background-color 200ms;
+}
+.subject:hover { background: var(--border-default); }
+.subject[aria-pressed="true"] { background: var(--brand-yellow-soft); }
+.percent { font-size: 13px; font-weight: 500; color: var(--text-secondary-strong); }
+.subject[aria-pressed="true"] .percent { color: inherit; }
+
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 4px 24px; }
+.title { font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; }
+.count { flex-shrink: 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--text-secondary); }
+
+@media (max-width: 767px) {
+  .card { gap: 20px; padding: 20px 16px 24px; }
+  /* Pil digeser ke samping, sama seperti chip di kartu Jui */
+  .subjects { flex-wrap: nowrap; margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+  .subjects::-webkit-scrollbar { display: none; }
+  .head { flex-direction: column; align-items: flex-start; }
+  .title { font-size: 24px; }
+}

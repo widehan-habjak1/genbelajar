@@ -154,7 +154,7 @@ Kalau `prefers-reduced-motion: reduce` aktif, semua gerakan diganti fade 100 ms 
 - [x] 2. `TopNav` dan `PageShell`
 - [x] 3. Hero Dashboard dan `HeroStats`, statis dulu
 - [x] 4. Kartu chat Jui dan briefing, tampilan saja
-- [ ] 5. `LearningPath`, statis dulu
+- [x] 5. `LearningPath`, statis dulu
 - [ ] 6. Sisa kartu Dashboard
 - [ ] 7. Motion Dashboard
 - [ ] 8. `JuiFloating`
