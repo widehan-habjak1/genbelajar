@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Hero from "@/components/Hero";
 import Icon from "@/components/Icon";
-import { PageHeader } from "@/components/Topbar";
+import PageShell from "@/components/PageShell";
 import { learningPath } from "@/lib/data";
 import LearningHub from "./LearningHub";
 import styles from "./page.module.css";
@@ -10,8 +10,7 @@ export const metadata: Metadata = { title: "Apotik Belajar" };
 
 export default function ApotikPage() {
   return (
-    <>
-      <PageHeader title="Apotik Belajar" subtitle="Temukan cara belajar yang paling cocok untukmu." />
+    <PageShell title="Apotik Belajar" subtitle="Temukan cara belajar yang paling cocok untukmu.">
       <Hero
         eyebrow="LEARNING HUB"
         title="Belajar lebih seru, satu langkah setiap hari."
@@ -39,6 +38,6 @@ export default function ApotikPage() {
           ))}
         </ol>
       </section>
-    </>
+    </PageShell>
   );
 }

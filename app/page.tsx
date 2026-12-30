@@ -1,9 +1,9 @@
 import Link from "next/link";
 import CountUp from "@/components/CountUp";
 import Icon from "@/components/Icon";
+import PageShell from "@/components/PageShell";
 import ProgressBar from "@/components/ProgressBar";
-import { HomeTopbar } from "@/components/Topbar";
-import { Greeting, JuiFloat, SummaryPrompt, TodayAgenda, TodayLabel, TodoPanel } from "@/components/home/HomeWidgets";
+import { Greeting, SummaryPrompt, TodayAgenda, TodayLabel, TodoPanel } from "@/components/home/HomeWidgets";
 import { courses, student, type Tone } from "@/lib/data";
 import styles from "./page.module.css";
 
@@ -16,16 +16,8 @@ const metrics: { label: string; value: string; sub: string; icon: string; tone: 
 
 export default function HomePage() {
   return (
-    <div className={styles.page}>
-      <HomeTopbar />
-
-      <section className={styles.hero}>
-        <Greeting name={student.firstName} />
-        <p className={`${styles.heroSub} reveal`} style={{ ["--i" as string]: 1 }}>
-          Siap lanjut belajar hari ini?
-        </p>
-        <SummaryPrompt />
-      </section>
+    <PageShell size="hero" title={<Greeting name={student.firstName} />} subtitle="Siap lanjut belajar hari ini?">
+      <SummaryPrompt />
 
       <section className={styles.metrics} aria-label="Ringkasan belajar">
         {metrics.map((m, i) => (
@@ -93,8 +85,6 @@ export default function HomePage() {
           </Link>
         </aside>
       </div>
-
-      <JuiFloat />
-    </div>
+    </PageShell>
   );
 }

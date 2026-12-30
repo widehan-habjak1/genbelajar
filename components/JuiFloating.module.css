@@ -1,0 +1,21 @@
+/* Figma: Jui Floating 117:225 */
+.button {
+  position: fixed;
+  right: max(48px, calc((100vw - 1600px) / 2 + 48px));
+  bottom: 32px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--brand-yellow);
+  color: var(--brand-navy);
+  box-shadow: 0 8px 24px rgba(13, 41, 79, 0.25);
+  transition: transform 200ms var(--ease-out);
+}
+.button:hover { transform: scale(1.06); }
+.button:active { transform: scale(0.96); }
+
+@media (max-width: 1099px) { .button { right: 24px; } }
+@media (max-width: 767px) { .button { right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); } }

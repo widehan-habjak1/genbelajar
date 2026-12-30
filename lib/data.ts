@@ -17,20 +17,30 @@ export const student = {
   tahunAjaran: "2026/2027",
 };
 
-export const navItems = [
-  { href: "/", label: "Beranda", icon: "\uE88A" },
-  { href: "/mata-pelajaran", label: "Mata Pelajaran", icon: "\uEA19" },
-  { href: "/ujian-tugas", label: "Ujian & Tugas", icon: "\uE862" },
+/** Menu atas. `mobile` = label di navigasi bawah ponsel; tanpa itu, menunya masuk ke menu akun. */
+export const navItems: { href: string; label: string; icon: string; mobile?: string }[] = [
+  { href: "/", label: "Beranda", icon: "\uE88A", mobile: "Beranda" },
+  { href: "/mata-pelajaran", label: "Mata Pelajaran", icon: "\uEA19", mobile: "Mapel" },
+  { href: "/ujian-tugas", label: "Ujian & Tugas", icon: "\uE862", mobile: "Tugas" },
   { href: "/apotik-belajar", label: "Apotik Belajar", icon: "\uE54B" },
-  { href: "/catatan", label: "Catatan Materi", icon: "\uE745" },
-  { href: "/pengaturan", label: "Pengaturan", icon: "\uE8B8" },
-] as const;
+  { href: "/catatan", label: "Catatan", icon: "\uE745" },
+  { href: "/genjuai", label: "Jui AI", icon: "\uE65F", mobile: "Jui AI" },
+];
 
-// Integrasi eksternal: di desain tampil tanpa kotak ikon.
-export const integrationItems = [
-  { href: "/electa", label: "eLecta LMS", icon: "\uE80C" },
-  { href: "/teams", label: "Microsoft Teams", icon: "\uF233" },
-] as const;
+export const TEAMS_URL = "https://teams.microsoft.com";
+
+/** eLecta masih ke halaman dalam aplikasi karena alamat portalnya belum ada.
+    Setelah ada: isi href dengan alamatnya dan ubah external jadi true. */
+export const externalLinks: { label: string; href: string; external: boolean }[] = [
+  { label: "eLecta", href: "/electa", external: false },
+  { label: "Teams", href: TEAMS_URL, external: true },
+];
+
+export const notifications = [
+  { icon: "\uE855", text: "Kelas Matematika mulai 10 menit lagi" },
+  { icon: "\uE85D", text: "Esai Refleksi Pancasila dikumpulkan besok" },
+  { icon: "\uE7F4", text: "Pengumuman baru dari wali kelas" },
+];
 
 export type Course = {
   id: string;

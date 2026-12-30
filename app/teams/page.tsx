@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Icon from "@/components/Icon";
 import ProgressBar from "@/components/ProgressBar";
-import { PageHeader } from "@/components/Topbar";
-import { classSchedule } from "@/lib/data";
+import PageShell from "@/components/PageShell";
+import { TEAMS_URL, classSchedule } from "@/lib/data";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Microsoft Teams" };
-
-const TEAMS_URL = "https://teams.microsoft.com";
 
 const reminders = [
   { icon: "\uE855", text: "10 menit sebelum kelas" },
@@ -18,8 +16,7 @@ const history = ["Matematika · 12 Des", "Bahasa Indonesia · 10 Des", "Informat
 
 export default function TeamsPage() {
   return (
-    <>
-      <PageHeader title="Microsoft Teams" subtitle="Akses kelas, jadwal pertemuan, dan aktivitas kelas." />
+    <PageShell title="Microsoft Teams" subtitle="Akses kelas, jadwal pertemuan, dan aktivitas kelas.">
 
       <div className={styles.grid}>
         <section className={`${styles.next} reveal`} style={{ ["--i" as string]: 1 }} aria-labelledby="next-title">
@@ -102,6 +99,6 @@ export default function TeamsPage() {
           </section>
         </div>
       </div>
-    </>
+    </PageShell>
   );
 }

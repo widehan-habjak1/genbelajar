@@ -1,0 +1,39 @@
+import type { ReactNode } from "react";
+import JuiFloating from "./JuiFloating";
+import styles from "./PageShell.module.css";
+
+/** Kerangka halaman v3: pita kuning berisi judul, isi yang naik 72px menimpa pita, dan tombol Jui. */
+export default function PageShell({
+  title,
+  subtitle,
+  action,
+  size = "page",
+  jui = true,
+  children,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  /** Isi sisi kanan pita, mis. tab filter atau tombol. */
+  action?: ReactNode;
+  /** "hero" = judul 48px (Dashboard), "page" = 44px. */
+  size?: "hero" | "page";
+  /** Matikan di halaman Jui. */
+  jui?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <header className={styles.band}>
+        <div className={`${styles.inner} ${styles.head}`} data-size={size}>
+          <div className={styles.titles}>
+            <h1 className={size === "hero" ? "title-hero" : "title-page"}>{title}</h1>
+            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+          </div>
+          {action}
+        </div>
+      </header>
+      <div className={`${styles.inner} ${styles.body} page-enter`}>{children}</div>
+      {jui && <JuiFloating />}
+    </>
+  );
+}

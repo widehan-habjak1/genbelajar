@@ -1,0 +1,25 @@
+/* Ukuran dari Figma 1600px: judul mulai di y=112 (nav 76 + 36), pita berlanjut 104px di bawah judul */
+.inner { max-width: 1600px; margin: 0 auto; padding-inline: var(--space-page); }
+
+.band { background: var(--surface-band); color: var(--text-on-band); padding: 36px 0 104px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.titles h1 { color: inherit; line-height: 1.2; }
+.subtitle { font-size: 17px; line-height: 1.45; }
+.head[data-size="hero"] .titles { gap: 6px; }
+.head[data-size="hero"] .subtitle { font-size: 18px; }
+
+.body { position: relative; margin-top: -72px; padding-bottom: 112px; }
+
+@media (max-width: 1099px) {
+  .inner { padding-inline: 24px; }
+  .band { padding-top: 28px; }
+}
+@media (max-width: 767px) {
+  .inner { padding-inline: 16px; }
+  .band { padding: 24px 0 96px; }
+  .head { flex-direction: column; align-items: flex-start; }
+  .titles h1 { font-size: 32px; }
+  .subtitle, .head[data-size="hero"] .subtitle { font-size: 15px; }
+  .body { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
+}

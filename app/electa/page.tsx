@@ -3,7 +3,7 @@ import CountUp from "@/components/CountUp";
 import Hero from "@/components/Hero";
 import Icon from "@/components/Icon";
 import ProgressBar from "@/components/ProgressBar";
-import { PageHeader } from "@/components/Topbar";
+import PageShell from "@/components/PageShell";
 import { modules, type Tone } from "@/lib/data";
 import styles from "./page.module.css";
 
@@ -19,8 +19,7 @@ const activity = ["Menyelesaikan 2 materi", "Mengumpulkan latihan", "Membuka mod
 
 export default function ElectaPage() {
   return (
-    <>
-      <PageHeader title="eLecta LMS" subtitle="Lanjutkan pembelajaran digital dan pantau progres modul." />
+    <PageShell title="eLecta LMS" subtitle="Lanjutkan pembelajaran digital dan pantau progres modul.">
       <Hero
         eyebrow="ELECTA LEARNING PORTAL"
         title="Belajar kapan saja, di mana saja."
@@ -95,6 +94,6 @@ export default function ElectaPage() {
           </button>
         </aside>
       </div>
-    </>
+    </PageShell>
   );
 }

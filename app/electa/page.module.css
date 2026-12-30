@@ -1,6 +1,6 @@
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 260px));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 26px;
   margin-top: 28px;
 }
@@ -10,7 +10,7 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 824px) minmax(0, 420px);
+  grid-template-columns: minmax(0, 824fr) minmax(0, 420fr);
   justify-content: space-between;
   gap: 24px;
   margin-top: 36px;

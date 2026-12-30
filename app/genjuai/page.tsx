@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/Topbar";
+import PageShell from "@/components/PageShell";
 import JuiChat from "./JuiChat";
 
 export const metadata: Metadata = { title: "GenjuAI · Tanya" };
 
 export default function JuiPage() {
   return (
-    <>
-      <PageHeader title="GenjuAI" subtitle="Tanya jawab materi pelajaran, sesuai kelas dan tugasmu." />
+    <PageShell title="GenjuAI" subtitle="Tanya jawab materi pelajaran, sesuai kelas dan tugasmu." jui={false}>
       <Suspense>
         <JuiChat />
       </Suspense>
-    </>
+    </PageShell>
   );
 }

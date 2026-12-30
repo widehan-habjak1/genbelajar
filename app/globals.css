@@ -112,12 +112,10 @@
   --amber: var(--brand-yellow);
   --font: var(--font-body);
 
-  /* Hanya untuk Hero & Sidebar lama */
+  /* Hanya untuk Hero lama */
   --hero-art: #1f4a7a;
   --hero-eyebrow: #b2cceb;
   --hero-text: #d4e0f0;
-  --sidebar-w: 260px;
-  --sidebar-w-collapsed: 110px;
 }
 
 .tone-blue { --tone: var(--brand-blue); --tone-text: var(--status-blue-text); --tone-bg: var(--status-blue-soft); }
@@ -166,20 +164,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   font-feature-settings: "liga";
   -webkit-font-smoothing: antialiased;
   user-select: none;
-}
-
-/* ============================================================
-   App shell
-   ============================================================ */
-.app {
-  display: flex;
-  min-height: 100vh;
-}
-
-.main {
-  flex: 1;
-  min-width: 0;
-  padding: 34px 40px 48px 32px;
 }
 
 /* ============================================================
@@ -367,10 +351,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   }
   /* Semua gerakan masuk diganti fade singkat */
   .reveal, .page-enter { animation: fade-in 100ms ease-out both !important; }
-}
-
-@media (max-width: 640px) {
-  .main { padding: 24px 16px calc(96px + env(safe-area-inset-bottom)); }
 }
 
 /* Kunci scroll halaman saat modal (setup awal, edit profil, impor jadwal) terbuka */

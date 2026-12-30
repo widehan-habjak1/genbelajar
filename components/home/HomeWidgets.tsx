@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { agenda, courses, statusLabel, tasks, type TaskStatus, type Tone } from "@/lib/data";
 import { useSavedNotes, type SavedNote } from "@/lib/notes";
-import { useStoredState } from "@/lib/useStoredState";
 import { nextSession, profileDigest, scheduleEnded, sessionsOn, shortDate, todayDay, todayIso, useProfile, useSchedule, type Day } from "@/lib/profile";
 import styles from "@/app/page.module.css";
 import SummaryProgress, { STEPS, type Progress, type StepId } from "./SummaryProgress";
@@ -29,9 +28,9 @@ export function Greeting({ name: fallbackName }: { name: string }) {
   const { profile, hasStored } = useProfile();
   const name = hasStored ? profile.nickname || fallbackName : fallbackName;
   return (
-    <h1 className={`${styles.greeting} reveal`}>
-      {greeting}, {name}!
-    </h1>
+    <>
+      {greeting}, {name}.
+    </>
   );
 }
 
@@ -358,28 +357,6 @@ export function TodoPanel() {
         ))}
       </div>
     </section>
-  );
-}
-
-/** Kartu GenjuAI melayang di pojok kanan bawah Beranda (bisa ditutup). */
-export function JuiFloat() {
-  const [hidden, setHidden] = useStoredState("jui-card-hidden", false);
-  if (hidden) return null;
-  return (
-    <aside className={styles.juiFloat} aria-label="Bantuan GenjuAI">
-      <button type="button" className={styles.juiClose} onClick={() => setHidden(true)} aria-label="Tutup kartu GenjuAI">
-        ×
-      </button>
-      <p className={styles.juiEyebrow}>
-        GENJUAI
-        <Image src="/figma/psychology-alt.svg" alt="" width={13} height={13} />
-      </p>
-      <p className={styles.juiTitle}>Butuh bantuan?</p>
-      <p className={styles.juiText}>Tanya materi yang belum kamu pahami.</p>
-      <Link href="/genjuai" className={`btn ${styles.juiBtn}`}>
-        Mulai ngobrol <span className="arrow">→</span>
-      </Link>
-    </aside>
   );
 }
 

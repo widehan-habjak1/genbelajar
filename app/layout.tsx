@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import Sidebar from "@/components/Sidebar";
+import TopNav from "@/components/TopNav";
 import Onboarding from "@/components/profile/Onboarding";
 import "./globals.css";
 
@@ -37,10 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round&display=block" />
       </head>
       <body>
-        <div className="app">
-          <Sidebar />
-          <main className="main">{children}</main>
-        </div>
+        <TopNav />
+        <main>{children}</main>
         <Onboarding />
       </body>
     </html>

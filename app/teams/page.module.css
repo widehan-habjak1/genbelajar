@@ -1,6 +1,6 @@
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 820px) minmax(0, 428px);
+  grid-template-columns: minmax(0, 820fr) minmax(0, 428fr);
   justify-content: space-between;
   gap: 28px 20px;
   align-items: start;
