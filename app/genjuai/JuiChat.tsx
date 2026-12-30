@@ -96,8 +96,13 @@ function ChatPane({ chat, onSave }: { chat: Chat; onSave: (id: string, messages:
   // Pertanyaan dari ?q= (beranda / catatan) dikirim sekali saat percakapan dibuka.
   useEffect(() => {
     if (!chat.pending || sentPending.current) return;
-    sentPending.current = true;
-    sendMessage({ text: chat.pending }, context());
+    const text = chat.pending;
+    // Ditunda satu tick: di mode dev, StrictMode memasang komponen dua kali dan useChat membatalkan kiriman pertama.
+    const timer = setTimeout(() => {
+      sentPending.current = true;
+      sendMessage({ text }, context());
+    }, 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- kirim sekali saat dibuka
   }, [chat.pending, sendMessage]);
 

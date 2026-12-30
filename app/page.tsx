@@ -3,14 +3,15 @@ import Icon from "@/components/Icon";
 import PageShell from "@/components/PageShell";
 import ProgressBar from "@/components/ProgressBar";
 import HeroStats from "@/components/home/HeroStats";
-import { Greeting, SummaryPrompt, TodayAgenda, TodayLabel, TodoPanel } from "@/components/home/HomeWidgets";
+import JuiCard from "@/components/home/JuiCard";
+import { Greeting, TodayAgenda, TodayLabel, TodoPanel } from "@/components/home/HomeWidgets";
 import { courses, heroMessage, student } from "@/lib/data";
 import styles from "./page.module.css";
 
 export default function HomePage() {
   return (
     <PageShell size="hero" title={<Greeting name={student.firstName} />} subtitle={heroMessage} action={<HeroStats />}>
-      <SummaryPrompt />
+      <JuiCard />
 
       <div className={styles.lower}>
         <div className={styles.leftCol}>

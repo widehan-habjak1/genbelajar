@@ -1,18 +1,15 @@
 /* Panel proses AI utama di Beranda */
 .panel {
-  margin-top: 12px;
-  padding: 14px 16px;
-  border: 1px solid #d9e4f2;
-  border-radius: 15px;
-  background: #fff;
-  box-shadow: 0 10px 30px rgb(14 41 79 / 0.06);
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--surface-page);
   text-align: left;
   animation: panelIn 0.28s ease-out both;
 }
 
 .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.badge { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--navy); }
-.time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.badge { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* Orb berdenyut: tanda AI sedang bekerja */
 .orb {
@@ -20,7 +17,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--blue), #ffc21b);
+  background: linear-gradient(135deg, var(--brand-blue), var(--brand-yellow));
 }
 .orb::after {
   content: "";
@@ -32,7 +29,7 @@
 }
 
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.step { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); transition: color 0.25s ease-out; }
+.step { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); transition: color 0.25s ease-out; }
 .step[data-state="active"] { color: var(--navy); font-weight: 600; }
 .step[data-state="done"] { color: var(--green-text); }
 
@@ -42,7 +39,7 @@
   height: 18px;
   flex: none;
   border-radius: 50%;
-  border: 2px solid #d5dce6;
+  border: 2px solid var(--border-default);
   display: grid;
   place-items: center;
   font-size: 10px;
@@ -60,11 +57,11 @@
 .preview {
   margin-top: 12px;
   padding: 12px 14px;
-  border-radius: 11px;
-  background: var(--bg);
+  border-radius: 14px;
+  background: var(--surface-card);
   animation: panelIn 0.25s ease-out both;
 }
-.previewTitle { font-size: 14px; font-weight: 700; color: var(--navy); line-height: 1.35; }
+.previewTitle { font-size: 16px; font-weight: 700; color: var(--navy); line-height: 1.35; }
 .caret {
   display: inline-block;
   width: 2px;
@@ -75,12 +72,12 @@
   animation: blink 0.9s steps(1) infinite;
 }
 .previewList { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
-.previewItem { font-size: 12px; color: var(--navy); animation: itemIn 0.3s ease-out both; }
+.previewItem { font-size: 14px; color: var(--navy); animation: itemIn 0.3s ease-out both; }
 .skeleton {
   height: 10px;
   width: 55%;
   border-radius: 6px;
-  background: linear-gradient(90deg, #e4e9f0 0%, #f4f7fa 50%, #e4e9f0 100%);
+  background: linear-gradient(90deg, var(--border-default) 0%, var(--surface-page) 50%, var(--border-default) 100%);
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
 }

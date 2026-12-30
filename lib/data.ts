@@ -45,6 +45,16 @@ export const notifications = [
 /** Pesan di bawah sapaan Dashboard. */
 export const heroMessage = "Tinggal dua materi lagi sebelum kuis Matematika hari Sabtu.";
 
+export const briefing =
+  "Esai Pancasila tutup malam ini, jadi kerjakan setelah kelas jam 9. Sorenya cukup satu materi Matematika, lalu istirahat.";
+
+/** Pil saran di kartu Jui. `starter` mengisi input, siswa tinggal melengkapi. */
+export const juiSuggestions = [
+  { label: "Buat latihan soal", icon: "\uF04C", starter: "Buat 5 latihan soal tentang " },
+  { label: "Jelaskan materi", icon: "\uE0F0", starter: "Jelaskan materi " },
+  { label: "Susun study plan", icon: "\uE616", starter: "Susun study plan minggu ini dari tugas dan jadwalku" },
+];
+
 /** Infografis Dashboard. Total waktu dan streak dihitung dari `week` (hari terakhir paling akhir). */
 export const studyStats = {
   lessonsDone: 12,
