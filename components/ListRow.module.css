@@ -4,3 +4,8 @@
 .text { flex: 1; min-width: 0; line-height: 1.45; }
 .title { font-size: 15px; font-weight: 600; }
 .detail { font-size: 13px; color: var(--text-secondary); }
+@media (max-width: 767px) {
+  .row[data-wrap] { flex-wrap: wrap; gap: 10px 14px; }
+  .row[data-wrap] .text { flex-basis: calc(100% - 58px); }
+  .row[data-wrap] > :nth-child(3) { margin-left: 58px; }
+}

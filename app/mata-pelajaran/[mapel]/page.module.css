@@ -54,17 +54,6 @@
 .goals li > :first-child { flex-shrink: 0; color: var(--text-secondary); }
 .goals li[data-done] > :first-child { color: var(--status-green); }
 
-/* Jui sesuai materi yang sedang dipelajari */
-.jui { display: flex; flex-direction: column; gap: 16px; padding: var(--space-card); border-radius: var(--radius-card); background: var(--brand-navy); color: var(--text-inverse); }
-.jui :focus-visible { outline-color: var(--brand-yellow); }
-.juiHead { display: flex; align-items: center; gap: 12px; }
-.juiHead h2 { font-size: 18px; font-weight: 700; line-height: 1.45; }
-.juiIcon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--brand-yellow); color: var(--brand-navy); }
-.juiText { font-size: 15px; line-height: 1.45; }
-.asks { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.asks a { display: block; padding: 10px 16px; border-radius: var(--radius-pill); background: var(--surface-card); color: var(--text-primary); font-size: 14px; font-weight: 500; line-height: 1.45; transition: background-color 150ms; }
-.asks a:hover { background: var(--brand-yellow-soft); }
-
 @media (max-width: 1199px) { .row { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) {
   .card { padding: 20px 16px; }

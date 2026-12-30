@@ -2,50 +2,10 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import ProgressBar from "@/components/ProgressBar";
 import SectionHeader from "@/components/SectionHeader";
-import StatusTag from "@/components/StatusTag";
-import { activities, announcements, courses, exams, progressCards, quickAccess, tasks, type TaskStatus, type Tone } from "@/lib/data";
+import { activities, announcements, courses, progressCards, quickAccess } from "@/lib/data";
 import styles from "./DashboardCards.module.css";
 
-const taskTag: Record<TaskStatus, { label: string; tone: Tone }> = {
-  belum: { label: "Belum", tone: "orange" },
-  dikerjakan: { label: "Dikerjakan", tone: "green" },
-  "belum-mulai": { label: "Belum mulai", tone: "orange" },
-  terkumpul: { label: "Terkumpul", tone: "blue" },
-};
-
-/** Tugas yang belum dikumpulkan dan ujian, digabung menurut tanggal. */
-const upcoming = [
-  ...tasks.filter((t) => t.status !== "terkumpul").map((t) => ({ id: t.id, date: t.date, title: t.title, when: t.due, icon: t.icon, ...taskTag[t.status] })),
-  ...exams.map((e) => ({ id: e.date, date: e.date, title: e.title, when: e.when, icon: "\uF04C", label: "Ujian", tone: "purple" as Tone })),
-]
-  .sort((a, b) => a.date.localeCompare(b.date))
-  .slice(0, 3);
-
 const order = (i: number) => ({ ["--i" as string]: i });
-
-export function UpcomingCard() {
-  return (
-    <section className={`card ${styles.card} reveal`} style={order(4)} aria-labelledby="upcoming-title">
-      <SectionHeader id="upcoming-title" title="Tugas mendatang" href="/ujian-tugas" link="Semua" />
-      <ul className={styles.lines}>
-        {upcoming.map((u) => (
-          <li key={u.id}>
-            <Link href="/ujian-tugas" className={`tone-${u.tone} ${styles.task}`}>
-              <span className={`icon-tile ${styles.taskIcon}`}>
-                <Icon code={u.icon} size={22} />
-              </span>
-              <span className={styles.text}>
-                <span className={styles.taskTitle}>{u.title}</span>
-                <span className={styles.when}>{u.when}</span>
-              </span>
-              <StatusTag tone={u.tone}>{u.label}</StatusTag>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 export function AnnouncementCard() {
   return (

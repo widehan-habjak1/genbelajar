@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import Icon from "@/components/Icon";
-import { briefing, courses, juiSuggestions, tasks } from "@/lib/data";
+import { briefing, courses, isOpen, juiSuggestions } from "@/lib/data";
 import { useSavedNotes, type SavedNote } from "@/lib/notes";
 import { profileDigest, useProfile, useSchedule } from "@/lib/profile";
+import { useTasks } from "@/lib/tasks";
 import styles from "./JuiCard.module.css";
 import SummaryProgress, { STEPS, type Progress, type StepId, type SummaryMode } from "./SummaryProgress";
 
@@ -92,7 +93,7 @@ export default function JuiCard() {
   const urlRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const loading = status.kind === "loading";
-  const openTasks = tasks.filter((t) => t.status !== "terkumpul");
+  const openTasks = useTasks().filter((t) => isOpen(t.status));
   const task = openTasks.find((t) => t.id === taskId);
 
   const clear = () => {

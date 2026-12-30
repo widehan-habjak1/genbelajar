@@ -2,8 +2,9 @@
 
 import SectionHeader from "@/components/SectionHeader";
 import StatusTag from "@/components/StatusTag";
-import { exams, nextClasses, tasks, type Tone } from "@/lib/data";
+import { exams, isOpen, nextClasses, type Tone } from "@/lib/data";
 import { dayOf, sessionsOn, todayIso, useSchedule } from "@/lib/profile";
+import { useTasks } from "@/lib/tasks";
 import { useClientValue } from "@/lib/useClientValue";
 import styles from "./CalendarCard.module.css";
 
@@ -18,6 +19,7 @@ const LEGEND: { label: string; tone: Tone }[] = [
 /** Kalender bulan ini. Satu tanggal satu warna: ujian menang atas tugas, tugas menang atas kelas. */
 export default function CalendarCard() {
   const [schedule] = useSchedule();
+  const tasks = useTasks();
   const iso = useClientValue(() => todayIso(), "");
   const [year, month] = iso ? iso.split("-").map(Number) : [0, 0];
   const count = iso ? new Date(Date.UTC(year, month, 0)).getUTCDate() : 0;
@@ -26,14 +28,14 @@ export default function CalendarCard() {
 
   const eventsOn = (date: string) => {
     const hasClass = schedule ? sessionsOn(schedule, date, dayOf(date)).length > 0 : nextClasses.some((c) => c.date === date);
-    const hasTask = tasks.some((t) => t.date === date && t.status !== "terkumpul");
+    const hasTask = tasks.some((t) => t.date === date && isOpen(t.status));
     const hasExam = exams.some((e) => e.date === date);
     return LEGEND.filter((_, i) => [hasClass, hasTask, hasExam][i]);
   };
 
   return (
     <section className={`card ${styles.card} reveal`} style={{ ["--i" as string]: 5 }} aria-labelledby="cal-title">
-      <SectionHeader id="cal-title" title={iso ? `${MONTHS[month - 1]} ${year}` : "Kalender"} href="/ujian-tugas" link="Buka kalender" />
+      <SectionHeader id="cal-title" title={iso ? `${MONTHS[month - 1]} ${year}` : "Kalender"} href="/segera-hadir/kalender" link="Buka kalender" />
 
       <div className={styles.body}>
         <div className={styles.grid} aria-hidden="true">

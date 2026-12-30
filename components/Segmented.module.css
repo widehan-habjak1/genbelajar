@@ -7,3 +7,11 @@
 .group[data-size="sm"] button:not([aria-pressed="true"]):hover { background: var(--border-default); }
 .group button[aria-pressed="true"] { background: var(--action-primary); color: var(--action-on-primary); }
 @media (min-width: 768px) { .group[data-size="md"] { align-self: flex-end; } }
+/* Figma: Cara kumpul 120:713 */
+.group[data-size="lg"] { background: var(--surface-page); }
+.group[data-size="lg"] button:not([aria-pressed="true"]):hover { background: var(--border-default); }
+@media (max-width: 560px) {
+  .group[data-size="lg"] { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; border-radius: 24px; }
+  .group[data-size="md"]:has(:nth-child(4)) { max-width: 100%; }
+  .group[data-size="md"]:has(:nth-child(4)) button { padding-inline: clamp(6px, 3vw, 18px); font-size: 13px; }
+}

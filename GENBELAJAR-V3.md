@@ -159,7 +159,7 @@ Kalau `prefers-reduced-motion: reduce` aktif, semua gerakan diganti fade 100 ms 
 - [x] 7. Motion Dashboard
 - [x] 8. `JuiFloating`
 - [x] 9. Mata Pelajaran dan Detail Mapel
-- [ ] 10. Ujian & Tugas dan Detail Tugas
+- [x] 10. Ujian & Tugas dan Detail Tugas
 - [ ] 11. Halaman Jui
 
 Integrasi API Teams, API eLecta, dan AI sungguhan untuk Jui tidak termasuk rombakan ini.

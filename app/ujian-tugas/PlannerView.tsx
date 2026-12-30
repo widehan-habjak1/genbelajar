@@ -1,163 +1,189 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import CountUp from "@/components/CountUp";
-import Icon from "@/components/Icon";
-import { exams, statusLabel, tasks, type TaskStatus, type Tone } from "@/lib/data";
+import ListRow from "@/components/ListRow";
+import PageShell from "@/components/PageShell";
+import SectionHeader from "@/components/SectionHeader";
+import Segmented from "@/components/Segmented";
+import StatusTag from "@/components/StatusTag";
+import { examHistory, exams, grades, isOpen, SAMPLE_TODAY, statusLabel, type Task, type TaskStatus, type Tone } from "@/lib/data";
+import { taskHref, tutorOf, useTasks } from "@/lib/tasks";
 import styles from "./page.module.css";
 
-const stats: { label: string; value: string; icon: string; tone: Tone }[] = [
-  { label: "Tugas aktif", value: "2", icon: "\uE85D", tone: "blue" },
-  { label: "Ujian mendatang", value: "3", icon: "\uE878", tone: "orange" },
-  { label: "Sudah dikumpulkan", value: "12", icon: "\uE2E6", tone: "green" },
-  { label: "Rata-rata nilai", value: "88/100", icon: "\uE885", tone: "purple" },
+type Tab = "all" | "tasks" | "exams" | "grades";
+const tabs: { value: Tab; label: string }[] = [
+  { value: "all", label: "Semua" },
+  { value: "tasks", label: "Tugas" },
+  { value: "exams", label: "Ujian" },
+  { value: "grades", label: "Nilai & rapor" },
 ];
 
-const tabs = ["Semua", "Mendatang", "Dikumpulkan"] as const;
-type Tab = (typeof tabs)[number];
-
-const pillClass: Record<TaskStatus, string> = {
-  belum: "pill-orange",
-  dikerjakan: "pill-green",
-  "belum-mulai": "pill-orange",
-  terkumpul: "pill-blue",
+const openTask: Partial<Record<TaskStatus, { tone: Tone | "neutral"; button: string }>> = {
+  belum: { tone: "orange", button: "Kerjakan" },
+  dikerjakan: { tone: "green", button: "Lanjutkan" },
+  "belum-mulai": { tone: "neutral", button: "Lihat" },
 };
 
-const WEEKDAYS = ["M", "S", "S", "R", "K", "J", "S"]; // Minggu–Sabtu
-const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const order = (i: number) => ({ ["--i" as string]: i });
+const count = (n: number) => ["Tidak ada", "Satu", "Dua", "Tiga", "Empat", "Lima"][n] ?? String(n);
 
-function MiniCalendar() {
-  const [month, setMonth] = useState({ y: 2026, m: 11 }); // Desember 2026
-  const [selected, setSelected] = useState(26);
+/** Minggu terakhir di minggu yang sama, YYYY-MM-DD. */
+const weekEnd = (iso: string) => {
+  const d = new Date(iso);
+  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7));
+  return d.toISOString().slice(0, 10);
+};
+const examsThisWeek = exams.filter((e) => e.date >= SAMPLE_TODAY && e.date <= weekEnd(SAMPLE_TODAY)).length;
 
-  const firstDay = new Date(month.y, month.m, 1).getDay();
-  const daysInMonth = new Date(month.y, month.m + 1, 0).getDate();
-  const monthKey = `${month.y}-${String(month.m + 1).padStart(2, "0")}`;
-  const examDays = new Set(exams.filter((e) => e.date.startsWith(monthKey)).map((e) => Number(e.date.slice(8))));
-
-  const shift = (d: number) =>
-    setMonth(({ y, m }) => {
-      const date = new Date(y, m + d, 1);
-      return { y: date.getFullYear(), m: date.getMonth() };
-    });
-
-  return (
-    <section className={`card ${styles.calendar} reveal`} style={{ ["--i" as string]: 9 }} aria-labelledby="cal-title">
-      <div className={styles.calHead}>
-        <h2 id="cal-title" className="title-sm" aria-live="polite">
-          {MONTHS[month.m]} {month.y}
-        </h2>
-        <div className={styles.calNav}>
-          <button type="button" onClick={() => shift(-1)} aria-label="Bulan sebelumnya">
-            <Icon code={"\uE5CB"} size={18} />
-          </button>
-          <button type="button" onClick={() => shift(1)} aria-label="Bulan berikutnya">
-            <Icon code={"\uE5CC"} size={18} />
-          </button>
-        </div>
-      </div>
-      <div className={styles.calGrid} key={`${month.y}-${month.m}`}>
-        {WEEKDAYS.map((d, i) => (
-          <span key={i} className={styles.weekday}>
-            {d}
-          </span>
-        ))}
-        {Array.from({ length: firstDay }, (_, i) => (
-          <span key={`pad-${i}`} />
-        ))}
-        {Array.from({ length: daysInMonth }, (_, i) => {
-          const day = i + 1;
-          return (
-            <button
-              key={day}
-              type="button"
-              className={styles.day}
-              aria-pressed={selected === day}
-              data-exam={examDays.has(day) || undefined}
-              onClick={() => setSelected(day)}
-              aria-label={`${day} ${MONTHS[month.m]}${examDays.has(day) ? ", ada ujian" : ""}`}
-            >
-              {day}
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
+/** "Pendidikan Pancasila, Pak Dedi. Tutup hari ini, 23:59" */
+function taskLine(t: Task) {
+  const tutor = tutorOf(t);
+  const due = t.date === SAMPLE_TODAY ? "hari ini, 23:59" : t.due.replace(", 23:59", "");
+  return `${t.subject}${tutor ? `, ${tutor}` : ""}. Tutup ${due}`;
 }
 
+const titleLink = (t: Task) => (
+  <Link href={taskHref(t)} className={styles.titleLink}>
+    {t.title}
+  </Link>
+);
+
 export default function PlannerView() {
-  const [tab, setTab] = useState<Tab>("Semua");
-  const list = tasks.filter((t) =>
-    tab === "Semua" ? true : tab === "Dikumpulkan" ? t.status === "terkumpul" : t.status !== "terkumpul",
-  );
+  const [tab, setTab] = useState<Tab>("all");
+  const tasks = useTasks();
+  const open = tasks.filter((t) => isOpen(t.status));
+  const sent = tasks.filter((t) => !isOpen(t.status));
+  const tonight = open.filter((t) => t.date === SAMPLE_TODAY).length;
+  const show = (...in_: Tab[]) => tab === "all" || in_.includes(tab);
+  const [nextExam, ...laterExams] = exams;
 
   return (
-    <>
-      <section className={styles.stats} aria-label="Ringkasan">
-        {stats.map((s, i) => (
-          <div key={s.label} className={`card card-hover tone-${s.tone} ${styles.stat} reveal`} style={{ ["--i" as string]: i + 1 }}>
-            <Icon code={s.icon} size={27} style={{ color: "var(--tone)" }} />
-            <div>
-              <p className={styles.statLabel}>{s.label}</p>
-              <p className={styles.statValue}>
-                <CountUp value={s.value} />
-              </p>
-            </div>
-          </div>
-        ))}
-      </section>
+    <PageShell
+      title="Ujian & Tugas"
+      subtitle={`${count(tonight)} tugas ${tonight ? "" : "yang "}tutup malam ini. ${count(examsThisWeek)} ujian minggu ini.`}
+      action={<Segmented label="Tampilkan" options={tabs} value={tab} onChange={setTab} />}
+    >
+      <div className={styles.sections}>
+        {show("tasks", "exams") && (
+          <div className={styles.first} data-single={tab !== "all"}>
+            {show("tasks") && (
+              <section className={`card ${styles.card} reveal`} style={order(1)} aria-labelledby="active-title">
+                <SectionHeader id="active-title" title="Tugas aktif" aside={`${open.length} tugas`} />
+                {open.length > 0 ? (
+                  <ul className={styles.list}>
+                    {open.map((t) => {
+                      const { tone, button } = openTask[t.status]!;
+                      return (
+                        <ListRow key={t.id} icon={t.icon} tone={t.tone} title={titleLink(t)} detail={taskLine(t)} wrap>
+                          <div className={styles.actions}>
+                            <StatusTag tone={tone}>{statusLabel[t.status]}</StatusTag>
+                            <Link href={taskHref(t)} className={`btn ${t.status === "belum" ? "btn-primary" : "btn-secondary"}`}>
+                              {button}
+                              <span className="sr-only"> {t.title}</span>
+                            </Link>
+                          </div>
+                        </ListRow>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className={styles.empty}>Semua tugas sudah dikumpulkan.</p>
+                )}
+              </section>
+            )}
 
-      <div className="chips reveal" role="group" aria-label="Filter tugas" style={{ ["--i" as string]: 5, marginTop: 21 }}>
-        {tabs.map((t) => (
-          <button key={t} type="button" className="chip" aria-pressed={tab === t} onClick={() => setTab(t)}>
-            {t}
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.layout}>
-        <section className={`card ${styles.taskCard} reveal`} style={{ ["--i" as string]: 6 }} aria-labelledby="task-title">
-          <h2 id="task-title" className="title-md">
-            Daftar tugas
-          </h2>
-          <ul className={styles.taskList} key={tab}>
-            {list.map((t, i) => (
-              <li key={t.id} className={`${styles.task} reveal`} style={{ ["--i" as string]: i }}>
-                <Icon code={"\uE85D"} size={25} className={styles.taskIcon} />
-                <div className={styles.taskBody}>
-                  <p className={styles.taskTitle}>{t.title}</p>
-                  <p className={styles.taskSubject}>{t.subject}</p>
-                  <p className={styles.taskDue}>
-                    <Icon code={"\uE8B5"} size={15} /> {t.due}
-                  </p>
+            {show("exams") && (
+              <section className={`card ${styles.card} reveal`} style={order(2)} aria-labelledby="exam-title">
+                <SectionHeader id="exam-title" title="Ujian mendatang" />
+                <div className={styles.nextExam}>
+                  <p className={styles.examWhen}>{nextExam.when}</p>
+                  <h3 className="title-card">{nextExam.title}</h3>
+                  <p>{nextExam.detail}</p>
                 </div>
-                <span className={`pill ${pillClass[t.status]} ${styles.taskPill}`}>{statusLabel[t.status]}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+                <ul className={styles.list}>
+                  {laterExams.map((e) => (
+                    <ListRow key={e.date} icon={e.icon} tone={e.tone} title={e.title} detail={`${e.when}. ${e.detail}`} />
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
 
-        <div className={styles.side}>
-          <section className={`card ${styles.exams} reveal`} style={{ ["--i" as string]: 7 }} aria-labelledby="exam-title">
-            <h2 id="exam-title" className="title-md">
-              Jadwal ujian
-            </h2>
-            <ul className={styles.examList}>
-              {exams.map((e) => (
-                <li key={e.label} className={styles.exam}>
-                  <span className={styles.examDate}>{e.label}</span>
-                  <span>
-                    <span className={styles.examSubject}>{e.subject}</span>
-                    <span className={styles.examDetail}>{e.detail}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+        {show("tasks", "grades") && (
+          <div className={styles.second} data-single={tab !== "all"}>
+            {show("tasks") && (
+              <section className={`card ${styles.card} reveal`} style={order(3)} aria-labelledby="sent-title">
+                <SectionHeader id="sent-title" title="Sudah dikumpulkan" href="/segera-hadir/riwayat" link="Riwayat" />
+                <ul className={styles.list}>
+                  {sent.map((t) => (
+                    <ListRow key={t.id} icon={t.icon} tone={t.tone} title={titleLink(t)} detail={[t.sent?.text, t.sent?.at].filter(Boolean).join(", ")} wrap>
+                      {t.status === "gagal" ? (
+                        <Link href={taskHref(t)} className="btn btn-secondary">
+                          Unggah ulang<span className="sr-only"> {t.title}</span>
+                        </Link>
+                      ) : t.sent?.score ? (
+                        <StatusTag tone="green">Sudah dinilai</StatusTag>
+                      ) : (
+                        <StatusTag tone="blue">Terkirim</StatusTag>
+                      )}
+                    </ListRow>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {show("grades") && (
+              <section id="nilai" className={`card ${styles.card} ${styles.anchor} reveal`} style={order(4)} aria-labelledby="grade-title">
+                <SectionHeader id="grade-title" title="Nilai & rapor" href="/segera-hadir/rapor" link="Unduh rapor" />
+                <ul className={styles.list}>
+                  {grades.map((g) => (
+                    <li key={g.title} className={styles.grade}>
+                      <p className={`number-lg ${styles.score}`}>{g.score}</p>
+                      <div className={styles.gradeText}>
+                        <p className={styles.gradeTitle}>{g.title}</p>
+                        <p className={styles.gradeNote}>{g.note}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
+
+        {show("exams", "grades") && (
+          <section className={`card ${styles.card} reveal`} style={order(5)} aria-labelledby="history-title">
+            <SectionHeader id="history-title" title="Riwayat ujian" href="/segera-hadir/riwayat" link="Semua" />
+            {/* role ditulis karena di ponsel barisnya jadi grid */}
+            <table className={styles.table} role="table" aria-labelledby="history-title">
+              <thead role="rowgroup">
+                <tr role="row">
+                  {["Ujian", "Mata pelajaran", "Tanggal", "Nilai", "Status"].map((h) => (
+                    <th key={h} role="columnheader" scope="col">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {examHistory.map((e) => (
+                  <tr key={e.title + e.subject} role="row">
+                    <th role="rowheader" scope="row">
+                      {e.title}
+                    </th>
+                    <td role="cell">{e.subject}</td>
+                    <td role="cell">{e.date}</td>
+                    <td role="cell">{e.score}</td>
+                    <td role="cell">{e.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </section>
-          <MiniCalendar />
-        </div>
+        )}
       </div>
-    </>
+    </PageShell>
   );
 }

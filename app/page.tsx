@@ -1,6 +1,7 @@
 import PageShell from "@/components/PageShell";
 import CalendarCard from "@/components/home/CalendarCard";
-import { ActivityCard, AnnouncementCard, ProgressCard, QuickAccessCard, UpcomingCard } from "@/components/home/DashboardCards";
+import { ActivityCard, AnnouncementCard, ProgressCard, QuickAccessCard } from "@/components/home/DashboardCards";
+import UpcomingCard from "@/components/home/UpcomingCard";
 import Greeting from "@/components/home/Greeting";
 import HeroStats from "@/components/home/HeroStats";
 import JuiCard from "@/components/home/JuiCard";

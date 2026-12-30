@@ -122,6 +122,7 @@
 .tone-orange { --tone: var(--status-orange); --tone-text: var(--status-orange-text); --tone-bg: var(--status-orange-soft); }
 .tone-green { --tone: var(--status-green); --tone-text: var(--status-green-text); --tone-bg: var(--status-green-soft); }
 .tone-purple { --tone: var(--status-purple); --tone-text: var(--status-purple-text); --tone-bg: var(--status-purple-soft); }
+.tone-neutral { --tone: var(--text-secondary); --tone-text: var(--text-secondary-strong); --tone-bg: var(--surface-page); }
 
 *,
 *::before,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Icon from "@/components/Icon";
+import JuiAsk from "@/components/JuiAsk";
 import LearningPath from "@/components/LearningPath";
 import PageShell from "@/components/PageShell";
 import ProgressBar from "@/components/ProgressBar";
@@ -43,7 +44,6 @@ export default async function CoursePage({ params }: Props) {
     ["Semester", `${student.semester} dari 2`],
     ...(detail?.chapterCount ? [["Jumlah bab", `${detail.chapterCount} bab`]] : []),
   ];
-  const ask = (text: string) => `/genjuai?q=${encodeURIComponent(text)}`;
   const topic = current >= 0 ? `"${lessons[current].title}" (${course.name}, ${course.chapter})` : "";
   const start = detail?.formula ? "rumus" : "konsep";
 
@@ -129,28 +129,15 @@ export default async function CoursePage({ params }: Props) {
           )}
 
           {current >= 0 && (
-            <section className={`${styles.jui} reveal`} style={order(5)} aria-labelledby="ask-title">
-              <div className={styles.juiHead}>
-                <span className={styles.juiIcon}>
-                  <Icon code={"\uE65F"} size={18} />
-                </span>
-                <h2 id="ask-title">Jui</h2>
-              </div>
-              <p className={styles.juiText}>
-                Kamu sedang di materi {current + 1}. Mau dijelaskan dari contoh atau dari {start}nya dulu?
-              </p>
-              <ul className={styles.asks}>
-                <li>
-                  <Link href={ask(`Jelaskan materi ${topic}, mulai dari contoh`)}>Mulai dari contoh</Link>
-                </li>
-                <li>
-                  <Link href={ask(`Jelaskan materi ${topic}, mulai dari ${start}nya`)}>Mulai dari {start}</Link>
-                </li>
-                <li>
-                  <Link href={ask(`Buat 5 latihan soal tentang ${topic}`)}>Buat 5 latihan soal</Link>
-                </li>
-              </ul>
-            </section>
+            <JuiAsk
+              order={5}
+              text={`Kamu sedang di materi ${current + 1}. Mau dijelaskan dari contoh atau dari ${start}nya dulu?`}
+              asks={[
+                { label: "Mulai dari contoh", question: `Jelaskan materi ${topic}, mulai dari contoh` },
+                { label: `Mulai dari ${start}`, question: `Jelaskan materi ${topic}, mulai dari ${start}nya` },
+                { label: "Buat 5 latihan soal", question: `Buat 5 latihan soal tentang ${topic}` },
+              ]}
+            />
           )}
         </div>
       </div>

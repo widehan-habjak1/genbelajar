@@ -17,7 +17,7 @@ export default function PageShell({
   title: ReactNode;
   subtitle?: ReactNode;
   /** Halaman induk, tampil sebagai remah roti di atas judul. */
-  parent?: { href: string; label: string };
+  parent?: { href: string; label: string; /** Nama halaman ini di remah roti, bawaan: judul. */ here?: string };
   /** Isi sisi kanan pita, mis. tab filter atau tombol. */
   action?: ReactNode;
   /** "hero" = judul 48px (Dashboard), "page" = 44px. */
@@ -37,7 +37,7 @@ export default function PageShell({
               <nav className={styles.crumbs} aria-label="Lokasi halaman">
                 <Link href={parent.href}>{parent.label}</Link>
                 <span aria-hidden="true">/</span>
-                <span aria-current="page">{title}</span>
+                <span aria-current="page">{parent.here ?? title}</span>
               </nav>
             )}
             <h1 className={size === "hero" ? "title-hero" : "title-page"}>{title}</h1>

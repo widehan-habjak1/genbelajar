@@ -1,6 +1,6 @@
 import styles from "./Segmented.module.css";
 
-/** Tab berbentuk pil. "md" putih untuk di pita kuning, "sm" abu untuk di dalam kartu. */
+/** Tab berbentuk pil. "md" putih untuk di pita kuning, "lg" sama besar tapi abu untuk di dalam kartu, "sm" versi kecilnya. */
 export default function Segmented<T extends string>({
   label,
   options,
@@ -12,7 +12,7 @@ export default function Segmented<T extends string>({
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
-  size?: "md" | "sm";
+  size?: "md" | "lg" | "sm";
 }) {
   return (
     <div className={styles.group} data-size={size} role="group" aria-label={label}>

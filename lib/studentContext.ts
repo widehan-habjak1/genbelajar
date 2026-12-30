@@ -99,7 +99,7 @@ ${courses.map((c) => `- ${c.name}: ${c.chapter} · ${c.topic} (${c.progress}%)`)
 ${tasks.map((t) => `- ${t.title} (${t.subject}) · tenggat ${t.due} · ${statusLabel[t.status]}`).join("\n")}
 
 ## Ujian terdekat
-${exams.map((e) => `- ${e.label}: ${e.subject} (${e.detail})`).join("\n")}
+${exams.map((e) => `- ${e.when}: ${e.title} (${e.detail})`).join("\n")}
 
 ${schedule}
 

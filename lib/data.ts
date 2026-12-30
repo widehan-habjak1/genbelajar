@@ -39,7 +39,7 @@ export const externalLinks: { label: string; href: string; external: boolean }[]
 
 export const notifications = [
   { icon: "\uE855", text: "Kelas Matematika mulai 10 menit lagi" },
-  { icon: "\uE85D", text: "Esai Refleksi Pancasila dikumpulkan besok" },
+  { icon: "\uE85D", text: "Esai Refleksi Pancasila tutup malam ini" },
   { icon: "\uE7F4", text: "Pengumuman baru dari wali kelas" },
 ];
 
@@ -318,34 +318,100 @@ export const courseDetails: Record<string, CourseDetail> = {
   bing: { description: "Membaca, menulis, dan berbicara dengan teks berbahasa Inggris.", tutor: "Bu Maya", schedule: "Selasa, 10:00" },
   "mapel-sejarah": { description: "Memahami perjalanan bangsa Indonesia dan pengaruhnya sampai sekarang.", tutor: "Bu Lina", schedule: "Rabu, 09:00" },
   agama: { description: "Mempelajari akhlak, ibadah, dan penerapannya sehari-hari." },
-  ppkn: { description: "Mempelajari nilai Pancasila serta hak dan kewajiban sebagai warga negara." },
-  bindo: { description: "Memahami dan menulis berbagai jenis teks dengan bahasa yang tepat." },
-  "mapel-fisika": { description: "Mempelajari gerak, gaya, dan energi di sekitar kita.", formula: true },
+  ppkn: { description: "Mempelajari nilai Pancasila serta hak dan kewajiban sebagai warga negara.", tutor: "Pak Dedi" },
+  bindo: { description: "Memahami dan menulis berbagai jenis teks dengan bahasa yang tepat.", tutor: "Bu Sari" },
+  "mapel-fisika": { description: "Mempelajari gerak, gaya, dan energi di sekitar kita.", tutor: "Pak Arif", formula: true },
   info: { description: "Belajar berpikir runtut dan menyelesaikan masalah dengan komputer." },
   "mapel-ekonomi": { description: "Mempelajari cara masyarakat dan negara mengelola sumber daya." },
 };
 
-export type TaskStatus = "belum" | "dikerjakan" | "belum-mulai" | "terkumpul";
+/** Tanggal "hari ini" untuk data contoh, sama dengan desain (Senin, 21 Des).
+    Setelah tugas datang dari API, ganti pemakaiannya dengan todayIso(). */
+export const SAMPLE_TODAY = "2026-12-21";
+
+export type TaskStatus = "belum" | "dikerjakan" | "belum-mulai" | "gagal" | "terkumpul";
 
 export const statusLabel: Record<TaskStatus, string> = {
   belum: "Belum dikumpulkan",
   dikerjakan: "Sedang dikerjakan",
   "belum-mulai": "Belum dimulai",
+  gagal: "Gagal diunggah",
   terkumpul: "Terkumpul",
 };
 
-/** `date` (YYYY-MM-DD) untuk urutan dan tanda di kalender, `due` untuk teks yang tampil. */
-export const tasks: { id: string; title: string; shortTitle: string; subject: string; date: string; due: string; status: TaskStatus; icon: string }[] = [
-  { id: "t1", title: "Esai Refleksi Pancasila", shortTitle: "Esai Refleksi Pancasila", subject: "Pendidikan Pancasila", date: "2026-12-21", due: "Hari ini, 23:59", status: "belum", icon: "\uE745" },
-  { id: "t2", title: "Analisis Teks Argumentasi", shortTitle: "Analisis Teks", subject: "Bahasa Indonesia", date: "2026-12-23", due: "Rabu, 23 Des, 23:59", status: "dikerjakan", icon: "\uE873" },
-  { id: "t3", title: "Laporan Hukum Newton", shortTitle: "Laporan Hukum Newton", subject: "Fisika", date: "2026-12-30", due: "Rabu, 30 Des, 23:59", status: "belum-mulai", icon: "\uEA4B" },
-  { id: "t4", title: "Latihan Rumus ABC", shortTitle: "Latihan Rumus ABC", subject: "Matematika", date: "2026-12-19", due: "Sabtu, 19 Des, 23:59", status: "terkumpul", icon: "\uE873" },
+/** Masih harus dikerjakan. Yang gagal diunggah tampil di "Sudah dikumpulkan" dengan tombol unggah ulang. */
+export const isOpen = (status: TaskStatus) => status !== "terkumpul" && status !== "gagal";
+
+export type Task = {
+  id: string;
+  slug: string; // alamat halaman detail
+  title: string;
+  shortTitle: string;
+  subject: string;
+  date: string; // YYYY-MM-DD, untuk urutan, hitung mundur, dan tanda di kalender
+  due: string; // teks yang tampil
+  status: TaskStatus;
+  icon: string;
+  tone: Tone;
+  /** Kiriman terakhir, untuk tugas yang sudah dikumpulkan atau gagal. */
+  sent?: { text: string; at?: string; score?: number };
+};
+
+export const tasks: Task[] = [
+  { id: "t1", slug: "esai-refleksi-pancasila", title: "Esai Refleksi Pancasila", shortTitle: "Esai Refleksi Pancasila", subject: "Pendidikan Pancasila", date: "2026-12-21", due: "Hari ini, 23:59", status: "belum", icon: "\uE745", tone: "orange" },
+  { id: "t2", slug: "analisis-teks-argumentasi", title: "Analisis Teks Argumentasi", shortTitle: "Analisis Teks", subject: "Bahasa Indonesia", date: "2026-12-23", due: "Rabu, 23 Des, 23:59", status: "dikerjakan", icon: "\uE873", tone: "green" },
+  { id: "t3", slug: "laporan-hukum-newton", title: "Laporan Hukum Newton", shortTitle: "Laporan Hukum Newton", subject: "Fisika", date: "2026-12-30", due: "Rabu, 30 Des, 23:59", status: "belum-mulai", icon: "\uEA4B", tone: "purple" },
+  { id: "t4", slug: "latihan-rumus-abc", title: "Latihan Rumus ABC", shortTitle: "Latihan Rumus ABC", subject: "Matematika", date: "2026-12-19", due: "Sabtu, 19 Des, 23:59", status: "terkumpul", icon: "\uE9FC", tone: "blue", sent: { text: "latihan-abc.pdf", at: "19 Des, 19:42" } },
+  { id: "t5", slug: "presentasi-kolonialisme", title: "Presentasi Kolonialisme", shortTitle: "Presentasi Kolonialisme", subject: "Sejarah Indonesia", date: "2026-12-17", due: "Kamis, 17 Des, 23:59", status: "terkumpul", icon: "\uE157", tone: "green", sent: { text: "Link Google Drive", at: "17 Des, 21:05", score: 88 } },
+  { id: "t6", slug: "rangkuman-bab-1-ekonomi", title: "Rangkuman Bab 1 Ekonomi", shortTitle: "Rangkuman Bab 1", subject: "Ekonomi", date: "2026-12-24", due: "Kamis, 24 Des, 23:59", status: "gagal", icon: "\uE001", tone: "orange", sent: { text: "Gagal diunggah, file lebih dari 20 MB" } },
 ];
 
-export const exams = [
-  { date: "2026-12-26", label: "26 Des", title: "Kuis Matematika Bab 3", when: "Sabtu, 26 Des, 09:00", subject: "Matematika", detail: "09:00 · 20 soal, lewat eLecta" },
-  { date: "2027-01-04", label: "4 Jan", title: "Ujian Bahasa Inggris", when: "Senin, 4 Jan, 10:00", subject: "Bahasa Inggris", detail: "10:00 · 40 soal" },
-  { date: "2027-01-06", label: "6 Jan", title: "Praktik Pendidikan Agama", when: "Rabu, 6 Jan, 13:00", subject: "Pendidikan Agama", detail: "13:00 · Lewat Teams" },
+export type TaskDetail = {
+  instructions: string;
+  opened?: string;
+  /** Batas jumlah kata untuk jawaban yang ditulis langsung. */
+  words?: [number, number];
+  /** Tanpa `href`, lampirannya mengarah ke halaman "Segera hadir". */
+  attachments?: { name: string; size: string; icon: string; href?: string }[];
+  jui?: string;
+};
+
+/** Isi halaman detail. Esai Pancasila dari Figma, instruksi tugas lain masih contoh. */
+export const taskDetails: Record<string, TaskDetail> = {
+  t1: {
+    instructions:
+      "Tulis esai 400 sampai 600 kata tentang satu pengalamanmu yang mencerminkan salah satu sila Pancasila. Jelaskan apa yang terjadi, sila mana yang berkaitan, dan apa yang kamu pelajari.",
+    opened: "14 Des, 08:00",
+    words: [400, 600],
+    attachments: [
+      { name: "Materi Bab 2.pdf", size: "1,8 MB", icon: "\uE415" },
+      { name: "Contoh esai.docx", size: "240 KB", icon: "\uE873" },
+    ],
+    jui: "Instruksinya minta tiga hal: pengalaman, sila yang berkaitan, dan pelajaran yang kamu ambil. Mau mulai dari yang mana?",
+  },
+  t2: { instructions: "Pilih satu teks argumentasi, lalu tandai tesis, argumen, dan penegasan ulangnya. Jelaskan apakah argumennya didukung data." },
+  t3: { instructions: "Buat laporan singkat dari satu percobaan sederhana tentang Hukum Newton. Tulis tujuan, langkah, hasil, dan kesimpulannya." },
+  t4: { instructions: "Kerjakan sepuluh soal persamaan kuadrat dengan rumus ABC. Tulis langkahnya, bukan hanya jawabannya." },
+  t5: { instructions: "Buat presentasi tentang satu dampak kolonialisme yang masih terasa sampai sekarang. Cantumkan sumbernya." },
+  t6: { instructions: "Rangkum Bab 1 tentang pendapatan nasional dalam satu sampai dua halaman dengan kalimatmu sendiri." },
+};
+
+export const exams: { date: string; title: string; when: string; subject: string; detail: string; icon: string; tone: Tone }[] = [
+  { date: "2026-12-26", title: "Kuis Matematika Bab 3", when: "Sabtu, 26 Des, 09:00", subject: "Matematika", detail: "20 soal, 60 menit, lewat eLecta", icon: "\uF04C", tone: "purple" },
+  { date: "2027-01-04", title: "Ujian Bahasa Inggris", when: "Senin, 4 Jan, 10:00", subject: "Bahasa Inggris", detail: "40 soal", icon: "\uE894", tone: "purple" },
+  { date: "2027-01-06", title: "Praktik Pendidikan Agama", when: "Rabu, 6 Jan, 13:00", subject: "Pendidikan Agama", detail: "Lewat Teams", icon: "\uEAB2", tone: "green" },
+];
+
+export const grades = [
+  { score: 88, title: "Presentasi Kolonialisme", note: "Bu Lina: alurnya jelas. Tambahkan sumber di slide 4." },
+  { score: 92, title: "Teks Eksposisi", note: "Bu Sari: argumennya kuat, ejaan sudah rapi." },
+  { score: 76, title: "Kuis Bab 2 Matematika", note: "Bu Rina: ulangi bagian gradien garis tegak lurus." },
+];
+
+export const examHistory = [
+  { title: "Kuis Bab 2: Fungsi linear", subject: "Matematika", date: "5 Des 2026", score: 76, status: "Pembahasan tersedia" },
+  { title: "Penilaian tengah semester", subject: "Bahasa Indonesia", date: "12 Okt 2026", score: 85, status: "Pembahasan tersedia" },
+  { title: "Penilaian tengah semester", subject: "Pendidikan Pancasila", date: "13 Okt 2026", score: 81, status: "Pembahasan tersedia" },
 ];
 
 /** Contoh "Hari ini", dipakai sebelum siswa mengunggah jadwal rombel. `online` memunculkan tombol Gabung. */
@@ -386,7 +452,9 @@ export const comingSoon = [
   { slug: "laporan-mingguan", title: "Laporan mingguan", icon: "\uE885", text: "Nanti kamu bisa melihat rangkuman progres belajar tiap minggu." },
   { slug: "riwayat", title: "Riwayat belajar", icon: "\uE889", text: "Nanti semua aktivitas belajarmu tercatat di sini." },
   { slug: "study-timer", title: "Study timer", icon: "\uE425", text: "Nanti kamu bisa mengatur waktu fokus dan istirahat dari sini." },
-  { slug: "nilai-rapor", title: "Nilai & rapor", icon: "\uE885", text: "Nanti nilai tugas, ujian, dan rapormu tampil di sini." },
+  { slug: "rapor", title: "Unduh rapor", icon: "\uE885", text: "Nanti rapormu bisa diunduh dari sini. Nilai terbarumu sudah ada di Ujian & Tugas." },
+  { slug: "lampiran", title: "Lampiran tugas", icon: "\uE226", text: "Nanti lampiran dari tutor bisa diunduh di sini. Sekarang filenya ada di eLecta." },
+  { slug: "kalender", title: "Kalender", icon: "\uE878", text: "Nanti kelas, tugas, dan ujianmu per bulan tampil di sini. Kalender bulan ini ada di Beranda." },
 ];
 
 export const quickAccess: { label: string; icon: string; href: string; external?: boolean }[] = [
@@ -395,7 +463,7 @@ export const quickAccess: { label: string; icon: string; href: string; external?
   { label: "eLecta LMS", icon: "\uE80C", href: externalLinks[0].href, external: externalLinks[0].external },
   { label: "Teams", icon: "\uF233", href: TEAMS_URL, external: true },
   { label: "Study timer", icon: "\uE425", href: "/segera-hadir/study-timer" },
-  { label: "Nilai & rapor", icon: "\uE885", href: "/segera-hadir/nilai-rapor" },
+  { label: "Nilai & rapor", icon: "\uE885", href: "/ujian-tugas#nilai" },
 ];
 
 export const learningTools: { id: string; category: string; title: string; desc: string; count: string; icon: string; tone: Tone }[] = [
