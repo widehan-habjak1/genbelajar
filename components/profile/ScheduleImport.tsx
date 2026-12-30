@@ -8,7 +8,7 @@ import ScheduleWeek from "./ScheduleWeek";
 import styles from "./profile.module.css";
 
 type Result = { rombel: string | null; rombelOptions: string[]; entries: ScheduleEntry[]; warning: string | null };
-/** table = tabel dikenali kode (bertanggal / mingguan); ai = GenjuAI membaca seluruh file. */
+/** table = tabel dikenali kode (bertanggal / mingguan); ai = Jui membaca seluruh file. */
 type Review =
   | { mode: "table"; fileName: string; title: string | null; options: string[]; all: ParsedEntry[] }
   | { mode: "ai"; fileName: string; text: string; result: Result };
@@ -20,9 +20,9 @@ type State =
 const ACCEPT = ".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv";
 const MAX_BYTES = 5 * 1024 * 1024;
 const nowIso = () => new Date().toISOString();
-const STEP_LABEL = { table: "GenjuAI merapikan nama mapel", ai: "GenjuAI menyusun jadwal" };
+const STEP_LABEL = { table: "Jui merapikan nama mapel", ai: "Jui menyusun jadwal" };
 const fmtDate = (s: string) => `${shortDate(s)} ${s.slice(0, 4)}`;
-/** Cadangan bila GenjuAI tidak bisa dihubungi: "BAHASA INGGRIS" → "Bahasa Inggris". */
+/** Cadangan bila Jui tidak bisa dihubungi: "BAHASA INGGRIS" → "Bahasa Inggris". */
 const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s(/-])\S/g, (m) => m.toUpperCase());
 
 const toEntry = (e: ParsedEntry): ScheduleEntry => ({ day: e.day as Day, date: e.date, start: e.start, end: e.end, subject: e.subject, teacher: e.teacher, room: e.room });
@@ -61,7 +61,7 @@ export default function ScheduleImport({ open, onClose }: { open: boolean; onClo
     }
   };
 
-  /** Nama mapel mentah → nama rapi (GenjuAI), cadangan Title Case. */
+  /** Nama mapel mentah → nama rapi (Jui), cadangan Title Case. */
   const tidy = async (raw: string[]) => {
     try {
       const res = await fetch("/api/jadwal", {
@@ -88,7 +88,7 @@ export default function ScheduleImport({ open, onClose }: { open: boolean; onClo
       const parsed = tables.flatMap((t) => t.entries);
 
       if (parsed.length) {
-        // Format tabel dikenali: baca langsung, GenjuAI cukup merapikan nama mapel.
+        // Format tabel dikenali: baca langsung, Jui cukup merapikan nama mapel.
         setState({ kind: "work", step: 1, mode: "table", fileName: file.name });
         const name = await tidy([...new Set(parsed.map((e) => e.subject))]);
         const all = parsed

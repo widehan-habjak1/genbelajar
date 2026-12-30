@@ -14,6 +14,7 @@
 .head[data-size="hero"] .subtitle { font-size: 18px; }
 
 .body { position: relative; margin-top: -72px; padding-bottom: 112px; }
+.body[data-jui="false"] { padding-bottom: 48px; }
 
 /* Sapaan + infografis tidak muat sebaris */
 @media (max-width: 1360px) {
@@ -30,4 +31,5 @@
   .titles h1 { font-size: 32px; }
   .subtitle, .head[data-size="hero"] .subtitle { font-size: 15px; }
   .body { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
+  .body[data-jui="false"] { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }

@@ -46,7 +46,7 @@ export default function PageShell({
           {action}
         </div>
       </header>
-      <div className={`${styles.inner} ${styles.body} page-enter`}>{children}</div>
+      <div className={`${styles.inner} ${styles.body} page-enter`} data-jui={jui}>{children}</div>
       {jui && <JuiFloating page={pageName} />}
     </>
   );

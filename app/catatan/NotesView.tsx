@@ -147,7 +147,7 @@ export default function NotesView() {
         {note.saved && (
           <div className={styles.aiSource}>
             <span>
-              <Icon code={"\uE65F"} size={14} /> Dirangkum GenjuAI · {note.source}
+              <Icon code={"\uE65F"} size={14} /> Dirangkum Jui · {note.source}
             </span>
             <button type="button" className={styles.deleteNote} onClick={() => remove(note.saved!)}>
               <Icon code={"\uE872"} size={15} /> Hapus
@@ -193,7 +193,7 @@ export default function NotesView() {
 
       <aside className={`card ${styles.assistant} reveal`} style={{ ["--i" as string]: 3 }} aria-labelledby="assist-title">
         <h2 id="assist-title" className={styles.assistTitle}>
-          GenjuAI Note Assistant
+          Jui, asisten catatan
         </h2>
         <ul className={styles.assistTools}>
           {assistantTools.map((t) => (

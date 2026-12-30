@@ -2,7 +2,7 @@ import { openai } from "@ai-sdk/openai";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 
-// GenjuAI membaca isi Excel jadwal rombel (format eLecta / sekolah apa pun) → jadwal mingguan terstruktur.
+// Jui membaca isi Excel jadwal rombel (format eLecta / sekolah apa pun) → jadwal mingguan terstruktur.
 const MODEL = process.env.OPENAI_SUMMARY_MODEL ?? process.env.OPENAI_MODEL ?? "gpt-6.3-astra";
 const MAX_CHARS = 60_000;
 
@@ -30,14 +30,14 @@ const schema = z.object({
     .describe("hanya bila ada data yang benar-benar meragukan/tidak terbaca (mis. sel bentrok); null untuk hal wajar seperti guru/ruang kosong atau hari yang lebih pendek"),
 });
 
-const rules = `Kamu adalah GenjuAI di aplikasi GenBelajar. Ubah isi file Excel jadwal pelajaran sekolah (sering dari eLecta) menjadi jadwal mingguan.
+const rules = `Kamu adalah Jui di aplikasi GenBelajar. Ubah isi file Excel jadwal pelajaran sekolah (sering dari eLecta) menjadi jadwal mingguan.
 - File bisa berbentuk daftar (Hari | Jam | Mapel | Guru | Ruang) atau tabel grid (baris jam pelajaran × kolom hari/rombel). Sel gabungan bisa muncul sebagai sel kosong: isi dari sel di atasnya/kirinya.
 - Bila ada beberapa rombel, isi rombelOptions dengan semuanya, lalu ambil jadwal untuk rombel yang diminta; jika tidak diminta, pilih yang paling cocok dengan kelas & program siswa.
 - Gabungkan jam pelajaran berurutan dengan mapel yang sama menjadi satu entri. Abaikan istirahat, upacara, dan baris kosong.
 - Untuk nama mapel, PAKAI nama dari "Daftar mapel siswa" bila maknanya sama (mis. PPKn → nama Pancasila di daftar, PAI → nama Agama di daftar). Nama baru hanya untuk mapel yang memang tidak ada di daftar.
 - Jangan mengarang: hanya pakai data yang ada di file. Bila file bukan jadwal pelajaran, kembalikan entries kosong dan jelaskan di warning.`;
 
-// Mode "names": tabel sudah dibaca kode; GenjuAI cukup merapikan nama mapel (PAdBP → Pendidikan Agama …).
+// Mode "names": tabel sudah dibaca kode; Jui cukup merapikan nama mapel (PAdBP → Pendidikan Agama …).
 const namesSchema = z.object({
   names: z.array(z.object({ raw: z.string(), name: z.string().describe("nama mapel lengkap, rapi (Title Case)") })),
 });
@@ -45,7 +45,7 @@ const namesSchema = z.object({
 async function tidyNames(raw: string[], subjects: string[], signal: AbortSignal) {
   const { output } = await generateText({
     model: openai(MODEL),
-    instructions: `Kamu adalah GenjuAI. Rapikan nama mata pelajaran dari file jadwal sekolah/PKBM.
+    instructions: `Kamu adalah Jui. Rapikan nama mata pelajaran dari file jadwal sekolah/PKBM.
 - Perjelas singkatan (PAdBP → Pendidikan Agama dan Budi Pekerti, B. INDO → Bahasa Indonesia, MTK → Matematika, TK. LANJUT → Tingkat Lanjut).
 - PAKAI nama dari "Daftar mapel siswa" bila maknanya sama. Jangan menggabungkan dua mapel berbeda.
 - Kembalikan satu item untuk setiap nama asli, raw persis sama dengan input.`,
@@ -76,7 +76,7 @@ export async function POST(req: Request) {
       return Response.json({ map: await tidyNames(raw, subjectList, req.signal) });
     } catch (err) {
       console.error("[jadwal:names]", err);
-      return Response.json({ error: "GenjuAI gagal merapikan nama mapel." }, { status: 502 });
+      return Response.json({ error: "Jui gagal merapikan nama mapel." }, { status: 502 });
     }
   }
 
@@ -108,6 +108,6 @@ ${text}`,
     return Response.json({ rombel: output.rombel, rombelOptions: output.rombelOptions, entries, warning: output.warning });
   } catch (err) {
     console.error("[jadwal]", err);
-    return Response.json({ error: "GenjuAI gagal membaca jadwal. Coba lagi sebentar lagi." }, { status: 502 });
+    return Response.json({ error: "Jui gagal membaca jadwal. Coba lagi sebentar lagi." }, { status: 502 });
   }
 }

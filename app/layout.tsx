@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     default: "GenBelajar — Tempat belajarnya Genju",
     template: "%s · GenBelajar",
   },
-  description: "Ruang belajar siswa: materi, tugas, catatan, dan GenjuAI dalam satu tempat.",
+  description: "Ruang belajar siswa: materi, tugas, catatan, dan Jui dalam satu tempat.",
   applicationName: "GenBelajar",
   openGraph: { type: "website", locale: "id_ID", siteName: "GenBelajar" },
   twitter: { card: "summary_large_image" },

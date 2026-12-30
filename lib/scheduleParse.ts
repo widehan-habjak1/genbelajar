@@ -3,7 +3,7 @@
  *   BULAN/MINGGU | HARI | TANGGAL | THN | JAM | KELAS | MAPEL | TUTOR | ROOM
  * Header boleh dua baris (sel gabungan), sel kosong di bawahnya mewarisi nilai di atas,
  * dan tahun yang salah ketik diabaikan (pakai tahun mayoritas + urutan bulan).
- * Bila tabel tidak dikenali → null, dan GenjuAI yang membaca file-nya.
+ * Bila tabel tidak dikenali → null, dan Jui yang membaca file-nya.
  */
 
 export const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] as const;

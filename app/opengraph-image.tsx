@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const alt = "GenBelajar — ruang belajar siswa dengan GenjuAI";
+export const alt = "GenBelajar — ruang belajar siswa dengan Jui";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -15,7 +15,7 @@ export default async function Image() {
         <img src={src} width={300} height={300} alt="" style={{ borderRadius: 150, background: "#fff" }} />
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 96, fontWeight: 800, letterSpacing: -2 }}>GenBelajar</div>
-          <div style={{ fontSize: 38, lineHeight: 1.3, maxWidth: 640 }}>Materi, tugas, catatan, dan GenjuAI dalam satu tempat.</div>
+          <div style={{ fontSize: 38, lineHeight: 1.3, maxWidth: 640 }}>Materi, tugas, catatan, dan Jui dalam satu tempat.</div>
         </div>
       </div>
     ),

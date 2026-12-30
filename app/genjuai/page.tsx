@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import PageShell from "@/components/PageShell";
 import JuiChat from "./JuiChat";
 
-export const metadata: Metadata = { title: "GenjuAI · Tanya" };
+export const metadata: Metadata = { title: "Jui" };
 
 export default function JuiPage() {
   return (
-    <PageShell title="GenjuAI" subtitle="Tanya jawab materi pelajaran, sesuai kelas dan tugasmu." jui={false}>
+    <PageShell title="Jui" subtitle="Asisten belajarmu. Jui tahu materi, tugas, dan jadwalmu di GenBelajar." jui={false}>
       <Suspense>
         <JuiChat />
       </Suspense>

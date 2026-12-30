@@ -14,7 +14,7 @@ const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 type Draft = Omit<Profile, "setupDone" | "skipped">;
 const TOTAL = 6;
 
-/** Setup awal saat siswa pertama kali membuka GenBelajar. Hasilnya dipakai di seluruh app & oleh GenjuAI. */
+/** Setup awal saat siswa pertama kali membuka GenBelajar. Hasilnya dipakai di seluruh app & oleh Jui. */
 export default function Onboarding() {
   const hydrated = useHydrated();
   const { profile, update } = useProfile();
@@ -51,7 +51,7 @@ export default function Onboarding() {
     <>
       <p className={styles.kicker}>Kenalan dulu</p>
       <h2 className={styles.h}>Hai! Siapa namamu? 👋</h2>
-      <p className={styles.sub}>Biar GenBelajar dan GenjuAI bisa nyapa kamu dengan benar.</p>
+      <p className={styles.sub}>Biar GenBelajar dan Jui bisa nyapa kamu dengan benar.</p>
       <label className={styles.fieldLabel} htmlFor="ob-name">
         Nama lengkap
       </label>
@@ -64,7 +64,7 @@ export default function Onboarding() {
     <>
       <p className={styles.kicker}>Sekolah</p>
       <h2 className={styles.h}>Kamu kelas berapa? 🏫</h2>
-      <p className={styles.sub}>Level penjelasan GenjuAI akan menyesuaikan kelas dan jurusanmu.</p>
+      <p className={styles.sub}>Level penjelasan Jui akan menyesuaikan kelas dan jurusanmu.</p>
       <p className={styles.fieldLabel}>Kelas</p>
       <KelasPicker value={d.kelas} onChange={(kelas) => set({ kelas })} />
       <p className={styles.fieldLabel}>Program belajar</p>
@@ -81,7 +81,7 @@ export default function Onboarding() {
     <>
       <p className={styles.kicker}>Gaya belajar</p>
       <h2 className={styles.h}>Kamu paling nyambung kalau… 🧠</h2>
-      <p className={styles.sub}>GenjuAI akan menjelaskan dengan cara yang cocok buatmu.</p>
+      <p className={styles.sub}>Jui akan menjelaskan dengan cara yang cocok buatmu.</p>
       <div style={{ marginTop: 16 }}>
         <StylePicker value={d.style} onChange={(style) => set({ style })} />
       </div>
@@ -158,7 +158,7 @@ export default function Onboarding() {
                 🎉
               </span>
               <h2 className={styles.h}>Setup beres, {profile.nickname}!</h2>
-              <p className={styles.sub}>GenBelajar dan GenjuAI sekarang kenal kamu: kelas {profile.kelas}, {profile.subjects.length} mapel, gaya belajar {STYLES[profile.style].label.toLowerCase()}.</p>
+              <p className={styles.sub}>GenBelajar dan Jui sekarang kenal kamu: kelas {profile.kelas}, {profile.subjects.length} mapel, gaya belajar {STYLES[profile.style].label.toLowerCase()}.</p>
               <div className={styles.nextStep}>
                 <span className={styles.nextIcon} aria-hidden="true">
                   🗓️

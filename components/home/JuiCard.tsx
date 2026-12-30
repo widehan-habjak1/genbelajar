@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { briefing, courses, isOpen, juiSuggestions } from "@/lib/data";
 import { useSavedNotes, type SavedNote } from "@/lib/notes";
@@ -90,11 +90,23 @@ export default function JuiCard() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [runMode, setRunMode] = useState<SummaryMode>("teks");
   const fileRef = useRef<HTMLInputElement>(null);
+  const pdfButtonRef = useRef<HTMLButtonElement>(null);
   const urlRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const loading = status.kind === "loading";
   const openTasks = useTasks().filter((t) => isOpen(t.status));
   const task = openTasks.find((t) => t.id === taskId);
+
+  // Tautan "/#rangkum-pdf" dari halaman Jui langsung membuka pilihan PDF.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (window.location.hash !== "#rangkum-pdf") return;
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+      setMode("pdf");
+      pdfButtonRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const clear = () => {
     setMode("tanya");
@@ -189,7 +201,7 @@ export default function JuiCard() {
       }
       if (!result) throw new Error("Gagal merangkum materi. Coba lagi sebentar lagi.");
       go("save");
-      const note: SavedNote = { ...result, id: newNoteId(), edited: `Dibuat GenjuAI · hari ini ${timeNow()}` };
+      const note: SavedNote = { ...result, id: newNoteId(), edited: `Dibuat Jui · hari ini ${timeNow()}` };
       addNote(note);
       await wait(450); // biar langkah "Menyimpan" sempat terlihat selesai
       setStatus({ kind: "done", note });
@@ -203,7 +215,7 @@ export default function JuiCard() {
   };
 
   return (
-    <section className={`card ${styles.card} reveal`} style={{ ["--i" as string]: 1 }} aria-label="Jui">
+    <section id="rangkum-pdf" className={`card ${styles.card} reveal`} style={{ ["--i" as string]: 1 }} aria-label="Jui">
       <div className={styles.briefing}>
         <span className={styles.avatar} aria-hidden="true">
           <Icon code={"\uE65F"} size={22} />
@@ -248,7 +260,7 @@ export default function JuiCard() {
             }}
             placeholder={placeholders[mode]}
           />
-          <button type="button" className={styles.clip} aria-label="Lampirkan PDF" onClick={() => (mode === "pdf" ? fileRef.current?.click() : pickMode("pdf"))} disabled={loading}>
+          <button ref={pdfButtonRef} type="button" className={styles.clip} aria-label="Lampirkan PDF" onClick={() => (mode === "pdf" ? fileRef.current?.click() : pickMode("pdf"))} disabled={loading}>
             <Icon code={"\uE226"} size={22} />
           </button>
           <button type="submit" className={styles.send} aria-label={mode === "tanya" ? "Kirim ke Jui" : "Rangkum ke Catatan"} disabled={loading}>

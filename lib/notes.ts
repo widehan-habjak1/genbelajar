@@ -42,7 +42,7 @@ function readNotes(): SavedNote[] {
   }
 }
 
-/** Ringkasan pendek catatan untuk konteks GenjuAI (judul + subjudul saja). */
+/** Ringkasan pendek catatan untuk konteks Jui (judul + subjudul saja). */
 export function notesDigest(notes: SavedNote[]) {
   return notes.slice(0, 12).map((n) => ({ folderId: n.folderId, title: n.title, headings: n.sections.map((s) => s.heading).slice(0, 6) }));
 }

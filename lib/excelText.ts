@@ -1,6 +1,6 @@
 "use client";
 
-/** Batas teks yang dikirim ke GenjuAI. */
+/** Batas teks yang dikirim ke Jui. */
 const MAX_CHARS = 60_000;
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -47,7 +47,7 @@ export async function readSheets(file: File): Promise<Sheet[]> {
   return sheets;
 }
 
-/** Sheet → teks per sheet untuk GenjuAI (dipakai bila format tabel tidak dikenali). */
+/** Sheet → teks per sheet untuk Jui (dipakai bila format tabel tidak dikenali). */
 export function sheetsToText(sheets: Sheet[]) {
   const text = sheets
     .map((s) => ({ name: s.name, body: rowsToText(s.rows) }))

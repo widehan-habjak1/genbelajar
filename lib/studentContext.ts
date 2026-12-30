@@ -1,4 +1,4 @@
-import { classSchedule, courses, exams, noteFolders, statusLabel, student, tasks } from "@/lib/data";
+import { classSchedule, courses, exams, noteFolders, practice, statusLabel, student, tasks, type TaskStatus } from "@/lib/data";
 
 export type NoteDigest = { folderId: string; title: string; headings: string[] };
 
@@ -50,6 +50,17 @@ export function cleanProfile(raw: unknown): StudentProfile | null {
   };
 }
 
+/** Status tugas terbaru dari browser siswa; hanya status yang dikenal yang dipakai. */
+export function cleanTaskStatus(raw: unknown): Record<string, TaskStatus> {
+  if (!raw || typeof raw !== "object") return {};
+  return Object.fromEntries(
+    tasks.flatMap(({ id }) => {
+      const status = (raw as Record<string, unknown>)[id];
+      return typeof status === "string" && Object.hasOwn(statusLabel, status) ? [[id, status as TaskStatus]] : [];
+    }),
+  );
+}
+
 /** Halaman yang sedang dibuka siswa, dikirim panel Jui saat mode "Halaman ini". */
 export function pageContext(raw: unknown) {
   const page = str(raw, 60);
@@ -66,7 +77,7 @@ function semesterOf(d: Date) {
 }
 
 /** Profil + data belajar siswa yang diberikan ke model sebagai konteks. */
-export function studentContext(now: Date, notes: NoteDigest[] = [], profile: StudentProfile | null = null) {
+export function studentContext(now: Date, notes: NoteDigest[] = [], profile: StudentProfile | null = null, taskStatus: Record<string, TaskStatus> = {}) {
   const courseName = Object.fromEntries(courses.map((c) => [c.id, c.name]));
   const staticNotes = noteFolders.filter((f) => f.id in courseName).map((f) => `${courseName[f.id]}: ${f.note.title}`);
   const savedNotes = notes.map((n) => `${courseName[n.folderId] ?? "Lainnya"}: ${n.title} (${n.headings.join("; ")})`);
@@ -95,8 +106,11 @@ ${classSchedule.map((k) => `- ${k.time} ${k.subject} · ${k.room}`).join("\n")}`
 ## Mata pelajaran (bab & topik yang sedang dipelajari, progres)
 ${courses.map((c) => `- ${c.name}: ${c.chapter} · ${c.topic} (${c.progress}%)`).join("\n")}
 
+## Latihan soal
+- ${practice.total} soal terakhir, ${practice.correct}% benar
+
 ## Tugas
-${tasks.map((t) => `- ${t.title} (${t.subject}) · tenggat ${t.due} · ${statusLabel[t.status]}`).join("\n")}
+${tasks.map((t) => `- ${t.title} (${t.subject}) · tenggat ${t.due} · ${statusLabel[taskStatus[t.id] ?? t.status]}`).join("\n")}
 
 ## Ujian terdekat
 ${exams.map((e) => `- ${e.when}: ${e.title} (${e.detail})`).join("\n")}

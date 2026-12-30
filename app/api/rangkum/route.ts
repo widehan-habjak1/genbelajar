@@ -4,7 +4,7 @@ import { z } from "zod";
 import { courses, tasks } from "@/lib/data";
 import { cleanProfile, studentContext } from "@/lib/studentContext";
 
-// GenjuAI · Rangkum di Beranda (pasangan GenjuAI · Tanya di /genjuai): ubah PDF / tugas / video YouTube / topik menjadi catatan materi.
+// Jui · Rangkum di Beranda (pasangan Jui · Tanya di /genjuai): ubah PDF / tugas / video YouTube / topik menjadi catatan materi.
 // Respons berupa NDJSON supaya Beranda bisa menampilkan prosesnya secara langsung:
 //   {t:"stage",stage:"search"|"write"} · {t:"partial",title,headings} · {t:"done",note} · {t:"error",error}
 const MODEL = process.env.OPENAI_SUMMARY_MODEL ?? process.env.OPENAI_MODEL ?? "gpt-6.3-astra";
@@ -60,7 +60,7 @@ const noteSchema = z.object({
   related: z.array(z.string()).max(4).describe("topik terkait untuk dipelajari berikutnya"),
 });
 
-const rules = `Kamu adalah GenjuAI (mode Rangkum), perangkum materi di aplikasi GenBelajar. Ubah sumber yang diberikan menjadi catatan belajar yang rapi untuk siswa.
+const rules = `Kamu adalah Jui (mode Rangkum), perangkum materi di aplikasi GenBelajar. Ubah sumber yang diberikan menjadi catatan belajar yang rapi untuk siswa.
 - Bahasa Indonesia yang jelas dan padat. Fokus pada konsep inti, definisi, rumus, dan contoh singkat.
 - Tulis setiap rumus dua kali: LaTeX (formula.latex) dan teks biasa (formula.plain). Keterangan variabel boleh ikut sebagai baris tambahan. Jangan mengarang fakta yang tidak ada di sumber; bila sumber minim, tulis konsep umum topik tersebut sesuai kurikulum.
 - Untuk tugas: buat catatan materi yang dibutuhkan untuk mengerjakannya, BUKAN jawaban tugasnya.

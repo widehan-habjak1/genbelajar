@@ -1,15 +1,15 @@
 import { openai } from "@ai-sdk/openai";
 import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from "ai";
-import { cleanProfile, pageContext, studentContext, type NoteDigest } from "@/lib/studentContext";
+import { cleanProfile, cleanTaskStatus, pageContext, studentContext, type NoteDigest } from "@/lib/studentContext";
 
-// Model OpenAI untuk GenjuAI · Tanya. Bisa diganti lewat OPENAI_MODEL di .env.local.
+// Model OpenAI untuk Jui · Tanya. Bisa diganti lewat OPENAI_MODEL di .env.local.
 const MODEL = process.env.OPENAI_MODEL ?? "gpt-6.3-astra";
 
 const MAX_MESSAGES = 30;
 const MAX_CHARS = 4000;
 const MAX_NOTES = 12;
 
-const rules = `Kamu adalah GenjuAI (mode Tanya), tutor belajar di aplikasi GenBelajar. Tugasmu menjawab dan membahas pertanyaan siswa tentang mata pelajaran sekolahnya.
+const rules = `Kamu adalah Jui (mode Tanya), tutor belajar di aplikasi GenBelajar. Tugasmu menjawab dan membahas pertanyaan siswa tentang mata pelajaran sekolahnya.
 - Pakai konteks siswa di bawah: sesuaikan level penjelasan dengan kelas dan programnya (Paket C Reguler atau Home Schooling Terpadu), kaitkan dengan bab yang sedang dipelajari, tugas, ujian terdekat, dan catatannya bila relevan. Jangan menanyakan ulang hal yang sudah ada di konteks (mis. kelas).
 - Kalau siswa menyebut informasi yang berbeda dari konteks (mis. semester), ikuti ucapan siswa.
 - Jawab dalam bahasa Indonesia yang ramah, jelas, dan singkat (maksimal sekitar 150 kata kecuali diminta lebih).
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "OPENAI_API_KEY belum diatur." }, { status: 500 });
   }
 
-  const body: { messages: UIMessage[]; notes?: unknown; profile?: unknown; page?: unknown } = await req.json();
+  const body: { messages: UIMessage[]; notes?: unknown; profile?: unknown; tasks?: unknown; page?: unknown } = await req.json();
 
   // Batasi panjang riwayat dan pesan supaya biaya API tetap terkendali.
   const recent = body.messages.slice(-MAX_MESSAGES);
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: openai(MODEL),
-    instructions: `${rules}\n\n# Konteks siswa\n${studentContext(new Date(), cleanNotes(body.notes), cleanProfile(body.profile))}${pageContext(body.page)}`,
+    instructions: `${rules}\n\n# Konteks siswa\n${studentContext(new Date(), cleanNotes(body.notes), cleanProfile(body.profile), cleanTaskStatus(body.tasks))}${pageContext(body.page)}`,
     messages: await convertToModelMessages(recent),
     maxOutputTokens: 900,
     abortSignal: req.signal,

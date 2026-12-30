@@ -52,7 +52,7 @@ export default function SummaryProgress({ mode, progress }: { mode: SummaryMode;
       <div className={styles.head}>
         <span className={styles.badge}>
           <span className={styles.orb} aria-hidden="true" />
-          GenjuAI · Rangkum
+          Jui · Rangkum
         </span>
         <span className={styles.time} aria-hidden="true">
           {elapsed} dtk

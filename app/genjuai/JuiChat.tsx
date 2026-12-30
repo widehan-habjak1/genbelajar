@@ -1,177 +1,223 @@
 "use client";
 
 import type { UIMessage } from "ai";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import Icon from "@/components/Icon";
 import RichText from "@/components/jui/RichText";
 import { useJuiConversation } from "@/components/jui/useJuiConversation";
-import { emptyChat, newChatId, textOf, useJuiChats, type Chat } from "@/lib/juiChats";
+import { emptyChat, groupChats, newChatId, textOf, titleFrom, useJuiChats, type Chat } from "@/lib/juiChats";
+import { todayIso } from "@/lib/profile";
+import { useClientValue } from "@/lib/useClientValue";
+import JuiSide from "./JuiSide";
 import styles from "./page.module.css";
 
-const suggestions = ["Beri contoh soal", "Jelaskan diskriminan", "Buat rangkuman", "Uji pemahamanku"];
+type PaneProps = {
+  chat: Chat;
+  onSave: (id: string, messages: UIMessage[], sentPending: boolean) => void;
+  input: string;
+  setInput: (value: string) => void;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+};
 
-function ChatPane({ chat, onSave }: { chat: Chat; onSave: (id: string, messages: UIMessage[], sentPending: boolean) => void }) {
-  const { messages, status, error, busy, send: sendText, retry } = useJuiConversation({ chat, onSave });
-  const [input, setInput] = useState("");
-  const scrollRef = useRef<HTMLDivElement>(null);
+function ChatPane({ chat, onSave, input, setInput, inputRef }: PaneProps) {
+  const { messages, status, error, busy, send, retry } = useJuiConversation({ chat, onSave });
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messages, status]);
 
-  const send = (text: string) => {
-    if (sendText(text)) setInput("");
+  const submit = () => {
+    if (send(input)) setInput("");
   };
 
   return (
     <>
-      <div className={styles.messages} ref={scrollRef} aria-live="polite" aria-busy={busy}>
-        {messages.length === 0 && (
-          <div className={styles.empty}>
-            <Icon code={"\uF8EA"} size={36} className="float" />
+      {/* tabIndex supaya obrolan panjang bisa digulir dengan keyboard */}
+      <div ref={listRef} className={styles.messages} tabIndex={0} role="log" aria-label="Percakapan" aria-busy={busy}>
+        {messages.length === 0 && !chat.pending && (
+          <JuiBubble>
             <p>Halo! Mau belajar apa hari ini?</p>
-          </div>
+          </JuiBubble>
         )}
         {messages.map((m) => {
           const text = textOf(m);
           if (!text) return null;
-          return (
-            <div key={m.id} className={m.role === "user" ? styles.userMsg : styles.juiMsg}>
-              <p className={styles.msgText}>
+          return m.role === "user" ? (
+            <p key={m.id} className={styles.user}>
+              <RichText text={text} />
+            </p>
+          ) : (
+            <JuiBubble key={m.id}>
+              <p>
                 <RichText text={text} />
               </p>
-            </div>
+            </JuiBubble>
           );
         })}
         {status === "submitted" && (
-          <div className={`${styles.juiMsg} ${styles.typing}`} aria-label="GenjuAI sedang mengetik">
-            <span />
-            <span />
-            <span />
-          </div>
+          <JuiBubble>
+            <p className={styles.typing}>
+              <span className="sr-only">Jui sedang mengetik</span>
+              <i />
+              <i />
+              <i />
+            </p>
+          </JuiBubble>
         )}
         {error && (
-          <div className={`${styles.juiMsg} ${styles.errorMsg}`} role="alert">
-            <p className={styles.msgText}>Maaf, GenjuAI gagal menjawab. Cek koneksimu lalu coba lagi.</p>
-            <button type="button" className={styles.retry} onClick={retry}>
-              <Icon code={"\uE5D5"} size={16} /> Coba lagi
-            </button>
-          </div>
+          <JuiBubble>
+            <div role="alert">
+              <p>Maaf, Jui gagal menjawab. Cek koneksimu lalu coba lagi.</p>
+              <button type="button" className={styles.retry} onClick={retry}>
+                Coba lagi
+              </button>
+            </div>
+          </JuiBubble>
         )}
-      </div>
-
-      <div className={styles.suggestions}>
-        {suggestions.map((s) => (
-          <button key={s} type="button" className={styles.suggestion} onClick={() => send(s)} disabled={busy}>
-            {s}
-          </button>
-        ))}
       </div>
 
       <form
         className={styles.inputBar}
         onSubmit={(e) => {
           e.preventDefault();
-          send(input);
+          submit();
         }}
       >
-        <button type="button" className={styles.attach} aria-label="Lampirkan file">
-          <Icon code={"\uE226"} size={23} />
-        </button>
-        <label htmlFor="jui-input" className="sr-only">
-          Tulis pertanyaanmu
-        </label>
-        <input id="jui-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Tulis pertanyaanmu..." autoComplete="off" maxLength={4000} />
-        <button type="submit" className={styles.send} aria-label="Kirim" disabled={!input.trim() || busy}>
-          <Icon code={"\uE163"} size={26} />
+        <textarea
+          ref={inputRef}
+          rows={1}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          placeholder="Tulis pesan untuk Jui"
+          aria-label="Tulis pesan untuk Jui"
+          enterKeyHint="send"
+          maxLength={4000}
+        />
+        <Link href="/#rangkum-pdf" className={styles.clip} aria-label="Rangkum PDF di Beranda" title="Rangkum PDF di Beranda">
+          <Icon code={"\uE226"} size={22} />
+        </Link>
+        <button type="submit" className={styles.send} aria-label="Kirim" disabled={busy}>
+          <Icon code={"\uE5D8"} size={24} />
         </button>
       </form>
     </>
   );
 }
 
-const noopSubscribe = () => () => {};
-const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
+function JuiBubble({ children }: { children: React.ReactNode }) {
+  return (
+    <div className={styles.jui}>
+      <span className={styles.avatar} aria-hidden="true">
+        <Icon code={"\uE65F"} size={18} />
+      </span>
+      <div className={styles.bubble}>{children}</div>
+    </div>
+  );
+}
 
 export default function JuiChat() {
   const router = useRouter();
-  const params = useSearchParams();
-  const q = params.get("q")?.trim();
-  const hydrated = useHydrated();
+  const q = useSearchParams().get("q")?.trim();
+  const today = useClientValue(() => todayIso(), ""); // kosong sampai riwayat di browser terbaca
+  const [input, setInput] = useState("");
+  const [showHistory, setShowHistory] = useState(false); // hanya berpengaruh di layar kecil
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const { chats, activeId, setActiveId, update, save } = useJuiChats();
   const active = chats.find((c) => c.id === activeId) ?? chats[0];
 
-  // Pertanyaan dari ?q= (Beranda / Catatan) jadi percakapan baru, lalu ?q= dibuang
+  // Pertanyaan dari ?q= (Beranda, Catatan, dan kartu Jui) jadi obrolan baru, lalu ?q= dibuang
   // supaya refresh tidak mengirim ulang pertanyaan yang sama.
-  const handledQ = useRef(false);
+  const handledQ = useRef("");
   useEffect(() => {
-    if (!q || handledQ.current) return;
-    handledQ.current = true;
-    const chat: Chat = { id: newChatId(), title: q.slice(0, 28), messages: [], pending: q };
+    if (!q) handledQ.current = ""; // halaman ini disimpan Next, jadi pertanyaan berikutnya tetap harus diproses
+    if (!q || handledQ.current === q) return;
+    handledQ.current = q;
+    const chat: Chat = { id: newChatId(), title: titleFrom(q), messages: [], pending: q };
     update((cs) => [chat, ...cs]);
     setActiveId(chat.id);
     router.replace("/genjuai", { scroll: false });
   }, [q, update, setActiveId, router]);
 
+  const openChat = (id: string) => {
+    setActiveId(id);
+    setShowHistory(false);
+  };
+
   const newChat = () => {
-    const blank = chats.find((c) => c.messages.length === 0 && !c.pending);
-    if (blank) return setActiveId(blank.id);
-    const chat = emptyChat();
-    update((cs) => [chat, ...cs]);
-    setActiveId(chat.id);
+    // Obrolan kosong yang lama diganti, supaya tidak menumpuk dan yang baru masuk "Hari ini".
+    const fresh = emptyChat();
+    update((cs) => [fresh, ...cs.filter((c) => c.messages.length > 0 || c.pending)]);
+    openChat(fresh.id);
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const removeChat = (c: Chat) => {
-    if (!window.confirm(`Hapus percakapan "${c.title}"?`)) return;
+    if (!window.confirm(`Hapus obrolan "${c.title}"?`)) return;
     const rest = chats.filter((x) => x.id !== c.id);
     const next = rest.length ? rest : [emptyChat()];
     update(() => next);
     if (c.id === active.id) setActiveId(next[0].id);
   };
 
+  /** Isi kolom pesan dengan awalan, siswa tinggal melengkapi lalu mengirim. */
+  const pick = (starter: string) => {
+    setInput(starter);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.setSelectionRange(starter.length, starter.length);
+    });
+  };
+
   return (
     <div className={styles.layout}>
-      <nav className={`card ${styles.history} reveal`} style={{ ["--i" as string]: 1 }} aria-labelledby="hist-title">
-        <h2 id="hist-title" className="title-sm">
-          Percakapan
-        </h2>
-        <button type="button" className={`btn btn-navy ${styles.newChat}`} onClick={newChat}>
-          <Icon code={"\uE145"} size={20} /> Percakapan baru
-        </button>
-        <p className={styles.historyLabel}>RIWAYAT</p>
-        <ul className={styles.historyList}>
-          {chats.map((c) => (
-            <li key={c.id} className={`${styles.historyRow} reveal`}>
-              <button type="button" className={styles.historyItem} aria-current={c.id === active.id ? "true" : undefined} onClick={() => setActiveId(c.id)}>
-                <Icon code={"\uE0CA"} size={18} className={styles.historyIcon} />
-                <span>{c.title}</span>
-              </button>
-              <button type="button" className={styles.historyDelete} onClick={() => removeChat(c)} aria-label={`Hapus percakapan ${c.title}`} title="Hapus">
-                <Icon code={"\uE872"} size={16} />
-              </button>
-            </li>
-          ))}
-        </ul>
+      <nav className={`card ${styles.history} reveal`} style={{ ["--i" as string]: 1 }} aria-label="Riwayat obrolan">
+        <div className={styles.historyHead}>
+          <button type="button" className="btn btn-primary" onClick={newChat}>
+            Obrolan baru
+          </button>
+          <button type="button" className={`btn btn-secondary ${styles.historyToggle}`} aria-expanded={showHistory} aria-controls="jui-history" onClick={() => setShowHistory(!showHistory)}>
+            Riwayat <Icon code={"\uE5CF"} size={18} />
+          </button>
+        </div>
+        <div id="jui-history" className={styles.groups} data-open={showHistory}>
+          {today &&
+            groupChats(chats, today).map((g) => (
+              <section key={g.label} aria-label={g.label}>
+                <h2 className={styles.groupLabel}>{g.label}</h2>
+                <ul className={styles.chats}>
+                  {g.chats.map((c) => (
+                    <li key={c.id}>
+                      <button type="button" className={styles.chatLink} aria-current={c.id === active.id ? "true" : undefined} onClick={() => openChat(c.id)}>
+                        {c.title}
+                      </button>
+                      <button type="button" className={styles.remove} onClick={() => removeChat(c)} aria-label={`Hapus obrolan ${c.title}`} title="Hapus">
+                        <Icon code={"\uE872"} size={18} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+        </div>
       </nav>
 
-      <section className={`card ${styles.chat} reveal`} style={{ ["--i" as string]: 2 }} aria-label="Obrolan dengan GenjuAI">
-        <header className={styles.chatHead}>
-          <span className={styles.juiAvatar}>
-            <Icon code={"\uF8EA"} size={25} />
-          </span>
-          <div>
-            <p className={styles.juiName}>GenjuAI · Tanya</p>
-            <p className={styles.juiStatus}>Study assistant · Online</p>
-          </div>
-        </header>
-
+      <section className={`card ${styles.chat} reveal`} style={{ ["--i" as string]: 2 }} aria-label="Obrolan dengan Jui">
         {/* useChat hanya dibuat di browser, setelah riwayat dari localStorage terbaca. */}
-        {hydrated ? <ChatPane key={active.id} chat={active} onSave={save} /> : <div className={styles.messages} />}
-
-        <p className={styles.disclaimer}>GenjuAI dapat membuat kesalahan. Periksa kembali informasi penting.</p>
+        {today ? <ChatPane key={active.id} chat={active} onSave={save} input={input} setInput={setInput} inputRef={inputRef} /> : <div className={styles.messages} />}
+        <p className={styles.disclaimer}>Jui bisa salah. Periksa lagi informasi penting.</p>
       </section>
+
+      <JuiSide onPick={pick} />
     </div>
   );
 }

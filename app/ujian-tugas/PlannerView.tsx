@@ -8,7 +8,7 @@ import SectionHeader from "@/components/SectionHeader";
 import Segmented from "@/components/Segmented";
 import StatusTag from "@/components/StatusTag";
 import { examHistory, exams, grades, isOpen, SAMPLE_TODAY, statusLabel, type Task, type TaskStatus, type Tone } from "@/lib/data";
-import { taskHref, tutorOf, useTasks } from "@/lib/tasks";
+import { examsThisWeek, taskHref, tutorOf, useTasks } from "@/lib/tasks";
 import styles from "./page.module.css";
 
 type Tab = "all" | "tasks" | "exams" | "grades";
@@ -27,14 +27,6 @@ const openTask: Partial<Record<TaskStatus, { tone: Tone | "neutral"; button: str
 
 const order = (i: number) => ({ ["--i" as string]: i });
 const count = (n: number) => ["Tidak ada", "Satu", "Dua", "Tiga", "Empat", "Lima"][n] ?? String(n);
-
-/** Minggu terakhir di minggu yang sama, YYYY-MM-DD. */
-const weekEnd = (iso: string) => {
-  const d = new Date(iso);
-  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7));
-  return d.toISOString().slice(0, 10);
-};
-const examsThisWeek = exams.filter((e) => e.date >= SAMPLE_TODAY && e.date <= weekEnd(SAMPLE_TODAY)).length;
 
 /** "Pendidikan Pancasila, Pak Dedi. Tutup hari ini, 23:59" */
 function taskLine(t: Task) {

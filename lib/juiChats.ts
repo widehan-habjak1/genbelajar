@@ -2,12 +2,13 @@
 
 import type { UIMessage } from "ai";
 import { useCallback } from "react";
+import { todayIso } from "@/lib/profile";
 import { useStoredState } from "@/lib/useStoredState";
 
 /* Riwayat percakapan Jui, dipakai halaman Jui dan panel melayang.
    Disimpan di localStorage supaya tidak hilang saat halaman di-refresh. */
 
-export type Chat = { id: string; title: string; messages: UIMessage[]; pending?: string };
+export type Chat = { id: string; title: string; messages: UIMessage[]; pending?: string; /** Pesan terakhir (ms). Obrolan lama belum punya. */ updatedAt?: number };
 
 export const textOf = (m: UIMessage) => m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
 
@@ -62,8 +63,25 @@ function readChats(): Chat[] {
   }
 }
 
+const NEW_TITLE = "Obrolan baru";
 export const newChatId = () => `chat-${Date.now().toString(36)}`;
-export const emptyChat = (): Chat => ({ id: newChatId(), title: "Percakapan baru", messages: [] });
+export const emptyChat = (): Chat => ({ id: newChatId(), title: NEW_TITLE, messages: [] });
+
+const isUntitled = (title: string) => title === NEW_TITLE || title === "Percakapan baru"; // nama lama di riwayat siswa
+export const titleFrom = (text: string) => (text.length > 44 ? `${text.slice(0, 42).trimEnd()}…` : text);
+
+/** Waktu obrolan. Yang lama dibaca dari id-nya, karena id berisi waktu dibuat. */
+const timeOf = (c: Chat) => c.updatedAt ?? (/^chat-[0-9a-z]{8}$/.test(c.id) ? parseInt(c.id.slice(5), 36) : 0);
+
+/** Riwayat dikelompokkan menurut hari; `today` YYYY-MM-DD. */
+export function groupChats(chats: Chat[], today: string) {
+  const labels = ["Hari ini", "Kemarin", "7 hari terakhir", "Sebelumnya"];
+  const groupOf = (c: Chat) => {
+    const days = Math.round((Date.parse(today) - Date.parse(todayIso(new Date(timeOf(c))))) / 864e5);
+    return days <= 0 ? 0 : days === 1 ? 1 : days <= 7 ? 2 : 3;
+  };
+  return labels.map((label, i) => ({ label, chats: chats.filter((c) => groupOf(c) === i) })).filter((g) => g.chats.length > 0);
+}
 
 export function useJuiChats() {
   const [stored, setStored] = useStoredState<Chat[] | null>(CHATS_KEY, null);
@@ -88,14 +106,14 @@ export function useJuiChats() {
         const c = found ?? (create && messages.length ? { ...emptyChat(), id } : undefined);
         if (!c) return cs;
         const firstUser = messages.find((m) => m.role === "user");
-        const title = c.title === "Percakapan baru" && firstUser ? textOf(firstUser).slice(0, 28) : c.title;
+        const title = isUntitled(c.title) && firstUser ? titleFrom(textOf(firstUser)) : c.title;
         const pending = sentPending ? undefined : c.pending;
         const lastId = (list: UIMessage[]) => list.at(-1)?.id;
         const changed = messages.length !== c.messages.length || lastId(messages) !== lastId(c.messages) || title !== c.title || pending !== c.pending;
         if (!changed) return cs;
         const next: Chat = { ...c, title, pending, messages: messages.slice(-MAX_MESSAGES) };
-        // Percakapan yang baru dipakai naik ke paling atas riwayat.
-        return messages.length > c.messages.length ? [next, ...cs.filter((x) => x.id !== id)] : cs.map((x) => (x.id === id ? next : x));
+        // Obrolan yang baru dipakai naik ke paling atas riwayat.
+        return messages.length > c.messages.length ? [{ ...next, updatedAt: Date.now() }, ...cs.filter((x) => x.id !== id)] : cs.map((x) => (x.id === id ? next : x));
       }),
     [update],
   );

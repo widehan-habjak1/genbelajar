@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { courseDetails, courses, tasks, type Task } from "@/lib/data";
+import { courseDetails, courses, exams, SAMPLE_TODAY, tasks, type Task } from "@/lib/data";
 import { shortDate, todayIso } from "@/lib/profile";
 import { useStoredState } from "@/lib/useStoredState";
 
@@ -22,6 +22,14 @@ export function submittedAt(iso: string) {
 }
 
 export const submissionText = (s: Submission) => (s.method === "file" ? s.value : { drive: "Link Google Drive", link: "Link", text: "Jawaban tertulis" }[s.method]);
+
+/** Minggu terakhir di minggu yang sama, YYYY-MM-DD. */
+const weekEnd = (iso: string) => {
+  const d = new Date(iso);
+  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7));
+  return d.toISOString().slice(0, 10);
+};
+export const examsThisWeek = exams.filter((e) => e.date >= SAMPLE_TODAY && e.date <= weekEnd(SAMPLE_TODAY)).length;
 
 /** Draf dan kiriman per tugas. Baru disimpan di localStorage; belum ada server yang meneruskannya ke tutor. */
 export function useSubmissions() {

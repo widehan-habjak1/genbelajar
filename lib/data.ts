@@ -56,6 +56,20 @@ export const juiSuggestions = [
   { label: "Susun study plan", icon: "\uE616", starter: "Susun study plan minggu ini dari tugas dan jadwalku" },
 ];
 
+/** Hasil latihan soal terakhir (contoh), tampil di halaman Jui dan ikut dikirim sebagai konteks. */
+export const practice = { total: 24, correct: 81 };
+
+/** "Jui bisa bantu". `starter` mengisi kolom pesan, `href` membuka fitur yang sudah ada. */
+export const juiSkills: { label: string; icon: string; starter?: string; href?: string }[] = [
+  { label: "Jelaskan materi", icon: "\uE0F0", starter: "Jelaskan materi " },
+  { label: "Rangkum dokumen", icon: "\uE415", href: "/#rangkum-pdf" },
+  { label: "Buat latihan soal", icon: "\uF04C", starter: "Buat 5 latihan soal tentang " },
+  { label: "Susun study plan", icon: "\uE616", starter: "Susun study plan minggu ini dari tugas dan jadwalku" },
+  { label: "Analisis progres", icon: "\uF092", starter: "Analisis progres belajarku. Apa yang sudah bagus dan apa yang perlu diulang?" },
+  { label: "Beri rekomendasi", icon: "\uE9D2", starter: "Beri rekomendasi apa yang sebaiknya kupelajari hari ini" },
+  { label: "Rapikan catatan", icon: "\uE745", starter: "Rapikan catatanku ini: " },
+];
+
 /** Infografis Dashboard. Total waktu dan streak dihitung dari `week` (hari terakhir paling akhir). */
 export const studyStats = {
   lessonsDone: 12,

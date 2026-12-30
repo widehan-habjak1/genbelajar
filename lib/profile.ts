@@ -36,10 +36,10 @@ const SUBJECTS_BY_KELAS: Partial<Record<Kelas, string[]>> = {
 export const subjectOptions = (kelas: Kelas | null | undefined) => [...(kelas ? SUBJECTS_BY_KELAS[kelas] ?? [] : []), ...SUBJECT_OPTIONS];
 
 export const STYLES = {
-  visual: { emoji: "👀", label: "Visual", desc: "Paham lewat diagram, warna, dan video.", tip: "GenjuAI akan banyak pakai skema, tabel ringkas, dan analogi gambar." },
-  auditori: { emoji: "🎧", label: "Auditori", desc: "Nyantol kalau dengar penjelasan & diskusi.", tip: "GenjuAI akan menjelaskan seperti ngobrol, dengan jembatan keledai." },
-  bacatulis: { emoji: "📝", label: "Baca-tulis", desc: "Suka rangkuman, catatan, dan poin-poin.", tip: "GenjuAI akan memberi poin rapi dan definisi yang jelas." },
-  praktik: { emoji: "🛠️", label: "Praktik", desc: "Belajar paling masuk dengan langsung mencoba.", tip: "GenjuAI akan langsung kasih contoh soal dan latihan bertahap." },
+  visual: { emoji: "👀", label: "Visual", desc: "Paham lewat diagram, warna, dan video.", tip: "Jui akan banyak pakai skema, tabel ringkas, dan analogi gambar." },
+  auditori: { emoji: "🎧", label: "Auditori", desc: "Nyantol kalau dengar penjelasan & diskusi.", tip: "Jui akan menjelaskan seperti ngobrol, dengan jembatan keledai." },
+  bacatulis: { emoji: "📝", label: "Baca-tulis", desc: "Suka rangkuman, catatan, dan poin-poin.", tip: "Jui akan memberi poin rapi dan definisi yang jelas." },
+  praktik: { emoji: "🛠️", label: "Praktik", desc: "Belajar paling masuk dengan langsung mencoba.", tip: "Jui akan langsung kasih contoh soal dan latihan bertahap." },
 } as const;
 export type LearningStyle = keyof typeof STYLES;
 
@@ -189,7 +189,7 @@ export function todayDay(now = new Date()): Day | null {
 }
 
 /* ------------------------------------------------------------------ */
-/* Ringkasan untuk konteks GenjuAI (dikirim ke server)                  */
+/* Ringkasan untuk konteks Jui (dikirim ke server)                  */
 /* ------------------------------------------------------------------ */
 
 export type ProfileDigest = {
