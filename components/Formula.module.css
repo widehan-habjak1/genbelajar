@@ -9,7 +9,7 @@
   display: grid;
   place-items: center;
   text-align: center;
-  padding: 38px 16px 14px;
+  padding: 42px 16px 14px;
 }
 .box[data-alt] { background: var(--bg); }
 
@@ -30,6 +30,7 @@
   font: inherit;
   font-size: 11px;
   font-weight: 600;
+  min-height: 24px;
   padding: 3px 10px;
   border-radius: 999px;
   cursor: pointer;
