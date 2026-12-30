@@ -34,7 +34,7 @@ export default function HeroStats() {
           <svg viewBox="0 0 72 72" fill="none" stroke="currentColor" strokeWidth={STROKE}>
             <circle cx="36" cy="36" r={RADIUS} opacity="0.18" />
             {/* pathLength 1 → dasharray langsung memakai nilai 0–1 */}
-            {done > 0 && <circle cx="36" cy="36" r={RADIUS} pathLength={1} strokeDasharray={`${done} 1`} transform="rotate(-90 36 36)" />}
+            {done > 0 && <circle cx="36" cy="36" r={RADIUS} pathLength={1} strokeDasharray={`${done} 1`} transform="rotate(-90 36 36)" className={styles.ringValue} style={{ ["--len" as string]: done }} />}
           </svg>
           <Icon code={"\uEA19"} size={26} className={styles.ringIcon} />
         </span>
@@ -53,7 +53,7 @@ export default function HeroStats() {
               <span
                 className={styles.bar}
                 data-top={(max > 0 && d.minutes === max) || undefined}
-                style={{ height: max > 0 ? Math.max(BAR_MIN, (d.minutes / max) * BAR_MAX) : BAR_MIN }}
+                style={{ ["--n" as string]: i, height: max > 0 ? Math.max(BAR_MIN, (d.minutes / max) * BAR_MAX) : BAR_MIN }}
               />
               {d.day.charAt(0)}
             </span>
@@ -73,7 +73,7 @@ export default function HeroStats() {
           <p className={styles.streak}>{streak} hari streak</p>
           <span className={styles.dots} aria-hidden="true">
             {week.map((_, i) => (
-              <span key={i} className={styles.dot} data-on={i >= week.length - streak || undefined} />
+              <span key={i} className={styles.dot} data-on={i >= week.length - streak || undefined} style={{ ["--n" as string]: i - (week.length - streak) }} />
             ))}
           </span>
         </div>

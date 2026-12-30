@@ -68,6 +68,8 @@ const missing: Record<Mode, string> = {
   youtube: "Tempel link YouTube dulu.",
 };
 
+const briefingWords = briefing.split(" ");
+
 /**
  * Kartu Jui di Dashboard: briefing harian + input.
  * Teks biasa membuka obrolan Jui; PDF, topik, tugas, dan YouTube dirangkum
@@ -200,14 +202,20 @@ export default function JuiCard() {
   };
 
   return (
-    <section className={`card ${styles.card}`} aria-label="Jui">
+    <section className={`card ${styles.card} reveal`} style={{ ["--i" as string]: 1 }} aria-label="Jui">
       <div className={styles.briefing}>
         <span className={styles.avatar} aria-hidden="true">
           <Icon code={"\uE65F"} size={22} />
         </span>
         <div>
           <h2 className={styles.kicker}>Briefing hari ini</h2>
-          <p className={styles.brief}>{briefing}</p>
+          <p className={styles.brief}>
+            {briefingWords.map((word, i) => (
+              <span key={i} style={{ ["--t" as string]: i / Math.max(1, briefingWords.length - 1) }}>
+                {word}{" "}
+              </span>
+            ))}
+          </p>
         </div>
       </div>
 

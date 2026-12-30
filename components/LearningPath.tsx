@@ -14,6 +14,22 @@ const EDGE = 8; // titik pertama dan terakhir
 const TURN = 15.5; // jarak titik belokan dari tepi
 const BULGE = 155;
 
+/* Garis kuning tergambar dengan kecepatan tetap; titik muncul saat garis lewat. */
+const DRAW_MS = 900;
+const CTA_AFTER_MS = 1050;
+const CANVAS = 1000;
+/** Panjang lengkung belokan (Bezier) dalam px, dihitung dari potongan-potongan pendek. */
+const TURN_LENGTH = (() => {
+  const at = (t: number) => [3 * BULGE * t * (1 - t), ROW_GAP * t * t * (3 - 2 * t)];
+  let length = 0;
+  for (let i = 1; i <= 32; i++) {
+    const [x0, y0] = at((i - 1) / 32);
+    const [x1, y1] = at(i / 32);
+    length += Math.hypot(x1 - x0, y1 - y0);
+  }
+  return length;
+})();
+
 const statusText: Record<LessonStatus, string> = {
   done: "Selesai",
   current: "Sedang dipelajari",
@@ -42,8 +58,9 @@ function layout(count: number): Point[] {
   }).flat();
 }
 
-/** Jalur materi satu bab. Jumlah titik mengikuti data; di wadah sempit jalurnya jadi vertikal. */
-export default function LearningPath({ lessons, href, label }: { lessons: Lesson[]; href: string; label: string }) {
+/** Jalur materi satu bab. Jumlah titik mengikuti data; di wadah sempit jalurnya jadi vertikal.
+    `delay` = kapan garis mulai tergambar (ms). */
+export default function LearningPath({ lessons, href, label, delay = 0 }: { lessons: Lesson[]; href: string; label: string; delay?: number }) {
   const points = layout(lessons.length);
   const last = points.at(-1);
   // Garis kuning sampai titik aktif, atau sampai materi selesai terakhir kalau tidak ada yang aktif.
@@ -52,6 +69,12 @@ export default function LearningPath({ lessons, href, label }: { lessons: Lesson
   if (!last) return null;
 
   const below = points[current]?.row === last.row ? BELOW_LAST_CTA : BELOW_LAST;
+
+  // Waktu tiap potongan garis sebanding dengan panjangnya, supaya kecepatannya rata.
+  const lengths = points.slice(1).map((to, i) => (to.row === points[i].row ? (Math.abs(to.x - points[i].x) / 100) * CANVAS : TURN_LENGTH));
+  const total = lengths.slice(0, Math.max(reached, 0)).reduce((sum, l) => sum + l, 0) || 1;
+  const reachedAt = points.map((_, i) => Math.round(delay + (lengths.slice(0, i).reduce((sum, l) => sum + l, 0) / total) * DRAW_MS));
+  const timing = (i: number) => ({ "--at": `${reachedAt[i]}ms`, "--for": `${(reachedAt[i + 1] ?? reachedAt[i]) - reachedAt[i]}ms` });
   const segments = points.slice(1).map((to, i) => ({ from: points[i], to, done: i < reached }));
 
   return (
@@ -63,12 +86,12 @@ export default function LearningPath({ lessons, href, label }: { lessons: Lesson
             .map((s, i) => ({ ...s, i }))
             .sort((a, b) => Number(a.done) - Number(b.done))
             .map(({ from, to, done, i }) => {
-              const className = done ? styles.done : styles.ahead;
-              if (from.row === to.row) return <line key={i} className={className} x1={`${from.x}%`} y1={from.y} x2={`${to.x}%`} y2={to.y} />;
+              const line = done ? { className: styles.done, pathLength: 1, style: timing(i) as CSSProperties } : { className: styles.ahead };
+              if (from.row === to.row) return <line key={i} {...line} x1={`${from.x}%`} y1={from.y} x2={`${to.x}%`} y2={to.y} />;
               const c = from.x > 50 ? BULGE : -BULGE;
               return (
                 <svg key={i} x={`${from.x}%`} y={from.y} overflow="visible">
-                  <path className={className} d={`M0 0C${c} 0 ${c} ${ROW_GAP} 0 ${ROW_GAP}`} />
+                  <path {...line} d={`M0 0C${c} 0 ${c} ${ROW_GAP} 0 ${ROW_GAP}`} />
                 </svg>
               );
             })}
@@ -82,8 +105,9 @@ export default function LearningPath({ lessons, href, label }: { lessons: Lesson
               data-status={l.status}
               data-turn={(points[i + 1] && points[i + 1].row !== points[i].row) || undefined}
               data-reached={i < reached || undefined}
+              data-lit={i <= reached || undefined}
               aria-current={l.status === "current" ? "step" : undefined}
-              style={{ "--x": `${points[i].x}%`, "--y": `${points[i].y}px` } as CSSProperties}
+              style={{ "--x": `${points[i].x}%`, "--y": `${points[i].y}px`, "--cta": `${delay + CTA_AFTER_MS}ms`, ...(i <= reached && timing(i)) } as CSSProperties}
             >
               <span className={styles.node} aria-hidden="true">
                 {l.status === "done" && <Icon code={"\uE5CA"} size={22} />}

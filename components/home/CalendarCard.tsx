@@ -32,7 +32,7 @@ export default function CalendarCard() {
   };
 
   return (
-    <section className={`card ${styles.card} reveal`} style={{ ["--i" as string]: 6 }} aria-labelledby="cal-title">
+    <section className={`card ${styles.card} reveal`} style={{ ["--i" as string]: 5 }} aria-labelledby="cal-title">
       <SectionHeader id="cal-title" title={iso ? `${MONTHS[month - 1]} ${year}` : "Kalender"} href="/ujian-tugas" link="Buka kalender" />
 
       <div className={styles.body}>

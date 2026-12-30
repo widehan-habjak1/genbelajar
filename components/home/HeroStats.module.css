@@ -20,6 +20,16 @@
 .dot { width: 11px; height: 11px; border-radius: 50%; background: currentColor; opacity: 0.22; }
 .dot[data-on] { opacity: 1; }
 
+/* Saat Dashboard dibuka: cincin, batang, lalu streak */
+@keyframes draw { from { stroke-dashoffset: var(--len); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes pop { from { transform: scale(0.7); } }
+@keyframes light { from { opacity: 0.22; } }
+.ringValue { animation: draw 600ms ease-out 100ms backwards; }
+.bar { transform-origin: bottom; animation: grow 350ms ease-out calc(150ms + var(--n) * 50ms) backwards; }
+.fire { animation: pop 400ms var(--ease-out-back) 300ms backwards; }
+.dot[data-on] { animation: light 150ms ease-out calc(400ms + var(--n) * 100ms) backwards; }
+
 /* Ponsel: cincin dan streak sebaris, waktu belajar di bawahnya */
 @media (max-width: 767px) {
   .stats { flex-wrap: wrap; gap: 20px 12px; }

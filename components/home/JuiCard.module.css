@@ -5,6 +5,9 @@
 .avatar { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-yellow); color: var(--brand-navy); }
 .kicker { font-family: var(--font-body); font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--text-secondary); }
 .brief { margin-top: 4px; font-size: 18px; line-height: 1.45; }
+/* Muncul per kata setelah jalur selesai tergambar (500 + 900 ms), total 600 ms */
+@keyframes word-in { from { opacity: 0; } }
+.brief span { animation: word-in 150ms ease-out calc(1400ms + var(--t) * 450ms) backwards; }
 
 .form { display: flex; flex-direction: column; gap: 20px; }
 .inputBar {

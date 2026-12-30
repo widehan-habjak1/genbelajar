@@ -3,7 +3,7 @@
 .canvas { position: relative; max-width: 1000px; height: var(--h); }
 
 .road { position: absolute; inset: 0; overflow: visible; stroke-linecap: round; }
-.done { stroke: var(--brand-yellow); stroke-width: 16px; }
+.done { stroke: var(--brand-yellow); stroke-width: 16px; stroke-dasharray: 1 2; animation: draw var(--for) linear var(--at) backwards; }
 .ahead { stroke: var(--border-default); stroke-width: 6px; stroke-dasharray: 2 14.3; }
 
 .list { margin: 0; padding: 0; list-style: none; }
@@ -40,6 +40,14 @@
 .stop[data-status="next"] .node { background: var(--surface-card); border: 3px solid var(--border-default); color: var(--text-secondary); }
 .stop[data-status="quiz"] .node { background: var(--status-purple-soft); border: 2px solid var(--status-purple); color: var(--status-purple); }
 
+/* Garis tergambar (pathLength 1); dilebihkan sedikit supaya ujung bulatnya tidak mengintip */
+@keyframes draw { from { stroke-dashoffset: 1.02; } }
+/* Titik yang dilewati garis kuning muncul bergiliran */
+@keyframes stop-in { from { opacity: 0; transform: scale(0.5); } }
+@keyframes cta-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes extend { from { transform: scaleY(0); } }
+.stop[data-lit] .node { animation: stop-in 250ms var(--ease-out-back) var(--at) backwards; }
+
 .text { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
 .label { width: 100%; font-size: 14px; font-weight: 500; line-height: 1.35; overflow-wrap: break-word; }
 /* Label di titik belokan dipersempit supaya tidak menyentuh garis */
@@ -48,7 +56,7 @@
 .stop[data-status="next"] .label { color: var(--text-secondary); }
 .note { display: block; }
 
-.cta { gap: 8px; padding: 12px 20px; line-height: 1.4; background: var(--action-primary); color: var(--action-on-primary); }
+.cta { animation: cta-in 300ms ease-out var(--cta) backwards; gap: 8px; padding: 12px 20px; line-height: 1.4; background: var(--action-primary); color: var(--action-on-primary); }
 .cta:hover { filter: brightness(1.2); }
 .ctaIcon { color: var(--brand-yellow); }
 [data-theme="dark"] .ctaIcon { color: inherit; }
@@ -87,7 +95,8 @@
     bottom: calc(var(--col) / -2);
     left: calc(var(--col) / 2);
     border-left: 6px dotted var(--border-default);
-    transform: translateX(-50%);
+    translate: -50%;
+    transform-origin: top;
   }
-  .stop[data-reached]::before { border-left: 12px solid var(--brand-yellow); }
+  .stop[data-reached]::before { border-left: 12px solid var(--brand-yellow); animation: extend var(--for) linear var(--at) backwards; }
 }

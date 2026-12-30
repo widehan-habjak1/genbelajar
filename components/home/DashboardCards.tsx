@@ -25,7 +25,7 @@ const order = (i: number) => ({ ["--i" as string]: i });
 
 export function UpcomingCard() {
   return (
-    <section className={`card ${styles.card} reveal`} style={order(5)} aria-labelledby="upcoming-title">
+    <section className={`card ${styles.card} reveal`} style={order(4)} aria-labelledby="upcoming-title">
       <SectionHeader id="upcoming-title" title="Tugas mendatang" href="/ujian-tugas" link="Semua" />
       <ul className={styles.lines}>
         {upcoming.map((u) => (
@@ -49,7 +49,7 @@ export function UpcomingCard() {
 
 export function AnnouncementCard() {
   return (
-    <section className={`card ${styles.card} reveal`} style={order(7)} aria-labelledby="news-title">
+    <section className={`card ${styles.card} reveal`} style={order(6)} aria-labelledby="news-title">
       <SectionHeader id="news-title" title="Pengumuman Genju" href="/segera-hadir/pengumuman" link="Semua" />
       <ul className={styles.lines}>
         {announcements.map((a) => (
@@ -65,7 +65,7 @@ export function AnnouncementCard() {
 
 export function ProgressCard() {
   return (
-    <section className={`card ${styles.card} reveal`} style={{ ...order(8), gap: 18 }} aria-labelledby="progress-title">
+    <section className={`card ${styles.card} reveal`} style={{ ...order(7), gap: 18 }} aria-labelledby="progress-title">
       <SectionHeader id="progress-title" title="Progres belajar" href="/segera-hadir/laporan-mingguan" link="Laporan mingguan" />
       {progressCards.map(({ courseId, tone }) => {
         const course = courses.find((c) => c.id === courseId);
@@ -86,7 +86,7 @@ export function ProgressCard() {
 
 export function ActivityCard() {
   return (
-    <section className={`card ${styles.card} reveal`} style={order(9)} aria-labelledby="activity-title">
+    <section className={`card ${styles.card} reveal`} style={order(8)} aria-labelledby="activity-title">
       <SectionHeader id="activity-title" title="Aktivitas terakhir" href="/segera-hadir/riwayat" link="Riwayat" />
       <ul className={styles.activities}>
         {activities.map((a) => (
@@ -107,7 +107,7 @@ export function ActivityCard() {
 
 export function QuickAccessCard() {
   return (
-    <section className={`card ${styles.card} reveal`} style={{ ...order(10), gap: 10 }} aria-labelledby="quick-title">
+    <section className={`card ${styles.card} reveal`} style={{ ...order(9), gap: 10 }} aria-labelledby="quick-title">
       <SectionHeader id="quick-title" title="Akses cepat" />
       <ul className={styles.quick}>
         {quickAccess.map((q) => {

@@ -65,7 +65,7 @@ export default function TodayCard() {
   const ended = schedule && iso ? scheduleEnded(schedule, iso) : null;
 
   return (
-    <section className={`card ${styles.card} reveal`} style={{ ["--i" as string]: 4 }} aria-labelledby="today-title">
+    <section className={`card ${styles.card} reveal`} style={{ ["--i" as string]: 3 }} aria-labelledby="today-title">
       <SectionHeader id="today-title" title="Hari ini" aside={iso && `${dayOf(iso)}, ${shortDate(iso)}`} />
 
       {schedule && iso && today.length === 0 && <p className={styles.empty}>Tidak ada kelas hari ini.</p>}
