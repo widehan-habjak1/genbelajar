@@ -31,9 +31,21 @@ export default async function ComingSoonPage({ params }: Props) {
         </span>
         <h2 className="title-card">Fitur ini masih disiapkan</h2>
         <p className={styles.text}>{feature.text}</p>
-        <Link href="/" className={`btn ${styles.back}`}>
-          Kembali ke Beranda
-        </Link>
+        {feature.electa ? (
+          <div className={styles.actions}>
+            <a href={feature.electa.href} target="_blank" rel="noreferrer" className={`btn ${styles.back}`}>
+              {feature.electa.label}
+              <span className="sr-only">, tab baru</span>
+            </a>
+            <Link href="/#rangkum-pdf" className="btn btn-secondary">
+              Rangkum PDF dengan Jui
+            </Link>
+          </div>
+        ) : (
+          <Link href="/" className={`btn ${styles.back}`}>
+            Kembali ke Beranda
+          </Link>
+        )}
       </section>
     </PageShell>
   );

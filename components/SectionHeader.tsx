@@ -9,7 +9,12 @@ export default function SectionHeader({ id, title, href, link, aside }: { id: st
       <h2 id={id} className={`title-card ${styles.title}`}>
         {title}
       </h2>
-      {href && link ? (
+      {href && link && /^https?:/.test(href) ? (
+        <a href={href} target="_blank" rel="noreferrer" className={`${styles.aside} ${styles.link}`}>
+          {link}
+          <span className="sr-only">: {title}, tab baru</span>
+        </a>
+      ) : href && link ? (
         <Link href={href} className={`${styles.aside} ${styles.link}`}>
           {link}
           <span className="sr-only">: {title}</span>

@@ -8,7 +8,7 @@ import PageShell from "@/components/PageShell";
 import ProgressBar from "@/components/ProgressBar";
 import SectionHeader from "@/components/SectionHeader";
 import StudentClass from "@/components/StudentClass";
-import { chapterPaths, courseDetails, courses, externalLinks, student } from "@/lib/data";
+import { chapterPaths, courseDetails, courses, ELECTA_URLS, student } from "@/lib/data";
 import ChapterList from "./ChapterList";
 import styles from "./page.module.css";
 
@@ -28,7 +28,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const LESSON_HREF = "/segera-hadir/materi"; // halaman materi belum dibuat
-const electa = externalLinks[0];
 const order = (i: number) => ({ ["--i" as string]: i });
 
 export default async function CoursePage({ params }: Props) {
@@ -59,15 +58,9 @@ export default async function CoursePage({ params }: Props) {
       }
       action={
         <div className={styles.actions}>
-          {electa.external ? (
-            <a href={electa.href} target="_blank" rel="noreferrer" className="btn btn-secondary">
-              Buka di eLecta<span className="sr-only">, tab baru</span>
-            </a>
-          ) : (
-            <Link href={electa.href} className="btn btn-secondary">
-              Buka di eLecta
-            </Link>
-          )}
+          <a href={ELECTA_URLS.courses} target="_blank" rel="noreferrer" className="btn btn-secondary">
+            Buka di eLecta<span className="sr-only">, tab baru</span>
+          </a>
           <Link href={LESSON_HREF} className="btn btn-primary">
             Lanjut belajar
           </Link>

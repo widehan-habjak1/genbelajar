@@ -1,7 +1,7 @@
 import Icon from "./Icon";
 import styles from "./Hero.module.css";
 
-/** Banner navy dengan ikon melayang (Apotik Belajar & eLecta LMS). */
+/** Banner navy dengan ikon melayang (Apotik Belajar). */
 export default function Hero({
   eyebrow,
   title,

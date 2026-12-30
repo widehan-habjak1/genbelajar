@@ -30,10 +30,16 @@ export const navItems: { href: string; label: string; icon: string; mobile?: str
 
 export const TEAMS_URL = "https://teams.microsoft.com";
 
-/** eLecta masih ke halaman dalam aplikasi karena alamat portalnya belum ada.
-    Setelah ada: isi href dengan alamatnya dan ubah external jadi true. */
+/** Portal eLecta PKBM Generasi Juara. Kalau siswa belum login, eLecta meminta login dulu. */
+const ELECTA = "https://yayasangenerasijuara.school-network.net";
+export const ELECTA_URLS = {
+  home: `${ELECTA}/Site/Dashboard`,
+  courses: `${ELECTA}/Courses`,
+  tasks: `${ELECTA}/Assignment`,
+};
+
 export const externalLinks: { label: string; href: string; external: boolean }[] = [
-  { label: "eLecta", href: "/electa", external: false },
+  { label: "eLecta", href: ELECTA_URLS.home, external: true },
   { label: "Teams", href: TEAMS_URL, external: true },
 ];
 
@@ -460,14 +466,14 @@ export const progressCards: { courseId: string; tone: Tone }[] = [
 ];
 
 /** Fitur yang ada di desain tapi halamannya belum dibuat → /segera-hadir/[slug]. */
-export const comingSoon = [
-  { slug: "materi", title: "Materi", icon: "\uE865", text: "Nanti materi bisa dipelajari langsung di sini. Sekarang materi resminya ada di eLecta." },
+export const comingSoon: { slug: string; title: string; icon: string; text: string; electa?: { href: string; label: string } }[] = [
+  { slug: "materi", title: "Materi", icon: "\uE865", text: "Unduh PDF materinya dari Course di eLecta, lalu unggah ke Jui untuk dirangkum.", electa: { href: ELECTA_URLS.courses, label: "Buka Course di eLecta" } },
   { slug: "pengumuman", title: "Pengumuman", icon: "\uE7F4", text: "Nanti semua pengumuman dari Genju terkumpul di sini." },
   { slug: "laporan-mingguan", title: "Laporan mingguan", icon: "\uE885", text: "Nanti kamu bisa melihat rangkuman progres belajar tiap minggu." },
   { slug: "riwayat", title: "Riwayat belajar", icon: "\uE889", text: "Nanti semua aktivitas belajarmu tercatat di sini." },
   { slug: "study-timer", title: "Study timer", icon: "\uE425", text: "Nanti kamu bisa mengatur waktu fokus dan istirahat dari sini." },
   { slug: "rapor", title: "Unduh rapor", icon: "\uE885", text: "Nanti rapormu bisa diunduh dari sini. Nilai terbarumu sudah ada di Ujian & Tugas." },
-  { slug: "lampiran", title: "Lampiran tugas", icon: "\uE226", text: "Nanti lampiran dari tutor bisa diunduh di sini. Sekarang filenya ada di eLecta." },
+  { slug: "lampiran", title: "Lampiran tugas", icon: "\uE226", text: "Nanti lampiran dari tutor bisa diunduh di sini. Sekarang filenya ada di eLecta.", electa: { href: ELECTA_URLS.tasks, label: "Buka tugas di eLecta" } },
   { slug: "kalender", title: "Kalender", icon: "\uE878", text: "Nanti kelas, tugas, dan ujianmu per bulan tampil di sini. Kalender bulan ini ada di Beranda." },
 ];
 
@@ -559,11 +565,4 @@ export const classSchedule: { time: string; subject: string; room: string; type:
   { time: "10:00", subject: "Bahasa Indonesia", room: "Ruang 4", type: "Tatap muka", tone: "orange" },
   { time: "13:00", subject: "Pendidikan Pancasila", room: "Microsoft Teams", type: "Online", tone: "green" },
   { time: "15:00", subject: "Informatika", room: "Lab Komputer", type: "Tatap muka", tone: "purple" },
-];
-
-export const modules: { name: string; topic: string; progress: number; tone: Tone }[] = [
-  { name: "Matematika", topic: "Persamaan Kuadrat", progress: 75, tone: "blue" },
-  { name: "Bahasa Indonesia", topic: "Teks Argumentasi", progress: 45, tone: "orange" },
-  { name: "Pendidikan Pancasila", topic: "Hak & Kewajiban", progress: 30, tone: "green" },
-  { name: "Informatika", topic: "Algoritma Dasar", progress: 22, tone: "purple" },
 ];

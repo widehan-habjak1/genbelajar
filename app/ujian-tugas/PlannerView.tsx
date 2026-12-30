@@ -7,7 +7,7 @@ import PageShell from "@/components/PageShell";
 import SectionHeader from "@/components/SectionHeader";
 import Segmented from "@/components/Segmented";
 import StatusTag from "@/components/StatusTag";
-import { examHistory, exams, grades, isOpen, SAMPLE_TODAY, statusLabel, type Task, type TaskStatus, type Tone } from "@/lib/data";
+import { ELECTA_URLS, examHistory, exams, grades, isOpen, SAMPLE_TODAY, statusLabel, type Task, type TaskStatus, type Tone } from "@/lib/data";
 import { examsThisWeek, taskHref, tutorOf, useTasks } from "@/lib/tasks";
 import styles from "./page.module.css";
 
@@ -87,7 +87,7 @@ export default function PlannerView() {
 
             {show("exams") && (
               <section className={`card ${styles.card} reveal`} style={order(2)} aria-labelledby="exam-title">
-                <SectionHeader id="exam-title" title="Ujian mendatang" />
+                <SectionHeader id="exam-title" title="Ujian mendatang" href={ELECTA_URLS.tasks} link="Buka di eLecta" />
                 <div className={styles.nextExam}>
                   <p className={styles.examWhen}>{nextExam.when}</p>
                   <h3 className="title-card">{nextExam.title}</h3>
