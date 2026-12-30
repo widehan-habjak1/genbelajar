@@ -1,0 +1,35 @@
+/* Figma: Hari ini 119:120 */
+.card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: var(--space-card); }
+.list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 14px 14px 16px;
+  border-radius: 16px;
+  background: var(--tone-bg, var(--surface-page));
+  line-height: 1.45;
+}
+.time { flex-shrink: 0; width: 44px; font-size: 14px; font-weight: 600; }
+.text { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.title { display: block; font-size: 14px; font-weight: 600; }
+.detail { display: block; font-size: 13px; }
+.join { flex-shrink: 0; line-height: 17px; background: var(--action-primary); color: var(--action-on-primary); }
+.join:hover { filter: brightness(1.2); }
+
+.sub { font-family: var(--font-body); font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--text-secondary); }
+.empty { font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+
+.nudge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: var(--brand-yellow-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.nudge strong { display: block; font-weight: 600; }
+.nudge:hover strong { text-decoration: underline; text-underline-offset: 3px; }

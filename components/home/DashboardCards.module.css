@@ -1,0 +1,37 @@
+/* Figma: baris 119:347 dan 119:348 */
+.card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: var(--space-card); }
+.text { flex: 1; min-width: 0; line-height: 1.45; }
+.when { display: block; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+
+.lines { margin: 0; padding: 0; list-style: none; }
+.lines > li { border-bottom: 1px solid var(--border-default); }
+.taskTitle { display: block; font-size: 15px; font-weight: 600; line-height: 1.45; }
+.task { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.task:hover .taskTitle { text-decoration: underline; text-underline-offset: 3px; }
+.taskIcon { width: 44px; height: 44px; border-radius: 12.5px; }
+.news { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; }
+
+.progress { display: flex; flex-direction: column; gap: 8px; }
+.progressLabel { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; line-height: 1.45; }
+.progressLabel span { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+
+.activities { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.activity { display: flex; align-items: center; gap: 14px; }
+.activityIcon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 11.5px; background: var(--surface-page); }
+.activityTitle { display: block; font-size: 14px; font-weight: 600; }
+
+.quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.quickLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-page);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  transition: background-color 200ms;
+}
+.quickLink:hover { background: var(--border-default); }

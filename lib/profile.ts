@@ -158,6 +158,19 @@ export function nextSession(s: Schedule, iso: string) {
   return s.kind === "dated" ? s.entries.find((e) => (e.date ?? "") > iso) ?? null : null;
 }
 
+/** Beberapa sesi setelah hari ini, lengkap dengan tanggalnya (jadwal mingguan dihitung sampai 7 hari ke depan). */
+export function upcomingSessions(s: Schedule, iso: string, limit: number): { date: string; entry: ScheduleEntry }[] {
+  if (s.kind === "dated") return s.entries.filter((e) => (e.date ?? "") > iso).slice(0, limit).map((entry) => ({ date: entry.date!, entry }));
+  return Array.from({ length: 7 }, (_, i) => addDays(iso, i + 1))
+    .flatMap((date) => sessionsOn(s, date, dayOf(date)).map((entry) => ({ date, entry })))
+    .slice(0, limit);
+}
+
+/** Tanggal YYYY-MM-DD digeser n hari (dihitung di UTC supaya tidak terpengaruh zona waktu). */
+const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+/** Nama hari dari tanggal YYYY-MM-DD. */
+export const dayOf = (iso: string): Day => DAYS[(new Date(iso).getUTCDay() + 6) % 7];
+
 /** Tanggal sesi terakhir bila jadwal bertanggal sudah selesai seluruhnya, selain itu null. */
 export function scheduleEnded(s: Schedule, iso: string) {
   if (s.kind !== "dated" || !s.entries.length) return null;

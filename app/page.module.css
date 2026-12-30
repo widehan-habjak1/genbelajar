@@ -1,120 +1,12 @@
-/* Dashboard */
-
-/* Jalur belajar (kiri) + agenda (kanan), Figma 119:346 */
-.lower {
-  display: grid;
-  grid-template-columns: minmax(0, 1064fr) minmax(0, 416fr);
-  gap: var(--space-gap);
-  margin-top: var(--space-gap);
-}
-
-/* Perlu diselesaikan */
-.todo {
-  margin-top: var(--space-gap);
-  border-radius: var(--radius-card);
-  padding: 14px 22px 18px;
-}
-.todoHead { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-.todoTitle { font-size: 19px; font-weight: 600; color: var(--navy); }
-.todoTabs { display: flex; gap: 8px; }
-.todoTab {
-  height: 32px;
-  padding: 0 20px;
-  border-radius: 16px;
-  background: #f5f7fa;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-  transition: background-color 200ms, color 200ms;
-}
-.todoTab[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue); }
-.todoList {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 25px;
-  margin-top: 8px;
-}
-.todoRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 82px;
-  padding: 0 15px 0 16px;
-  background: #f7fafc;
-  border-radius: 12px;
-  transition: background-color 200ms, transform 200ms var(--ease-out);
-}
-.todoRow:hover { background: #eef3f8; transform: translateY(-2px); }
-.todoName { font-size: 13px; font-weight: 600; color: var(--navy); }
-.todoDue { font-size: 10px; color: var(--muted); margin-top: 3px; }
-.todoPill { height: 32px; border-radius: 16px; min-width: 145px; justify-content: center; }
-
-/* Agenda */
-.agenda {
-  border-radius: var(--radius-card);
-  padding: var(--space-card);
-  display: flex;
-  flex-direction: column;
-}
-.agendaDate { font-size: 10px; font-weight: 600; color: var(--blue); margin-top: 1px; }
-.agendaList { list-style: none; padding: 0; margin: 20px 0 0; }
-.agendaItem {
-  display: grid;
-  grid-template-columns: 9px 56px 1fr;
-  column-gap: 10px;
-  align-items: start;
-  padding: 16px 0 19px;
-  border-bottom: 1px solid var(--line);
-}
-.agendaItem:first-child { padding-top: 0; }
-.agendaItem:last-child { border-bottom: 0; }
-.agendaDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 5px;
-  background: var(--tone);
-  margin-top: 4px;
-}
-.agendaTime { font-size: 12px; font-weight: 600; color: var(--navy); }
-.agendaTitle { display: block; font-size: 12px; font-weight: 600; color: var(--ink); }
-.agendaDetail { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
-.agendaCta {
-  margin-top: auto;
-  height: 42px;
-  padding: 0 18px;
-  border-radius: 11px;
-  background: var(--blue-soft);
-  color: var(--blue);
-  font-size: 12px;
-}
-.agendaCta:hover { background: #d4e7fa; }
+/* Dashboard, Figma 119:381 */
+.main, .cards { display: grid; gap: var(--space-gap); margin-top: var(--space-gap); }
+.main { grid-template-columns: minmax(0, 1064fr) minmax(340px, 416fr); }
+.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 @media (max-width: 1199px) {
-  .lower { grid-template-columns: 1fr; }
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 980px) {
-  .todoList { grid-template-columns: 1fr; }
+@media (max-width: 767px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
 }
-
-/* Agenda dari jadwal rombel */
-.agendaEmpty { margin-top: 14px; font-size: 13px; color: var(--muted); }
-.agendaNudge {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 2px dashed #c5d2e3;
-  color: var(--navy);
-  text-decoration: none;
-  font-size: 12px;
-  transition: border-color 0.18s ease-out, transform 0.18s ease-out;
-}
-.agendaNudge > span:first-child { font-size: 22px; }
-.agendaNudge strong { display: block; font-size: 13px; }
-.agendaNudge span span { color: var(--muted); }
-.agendaNudge:hover { border-color: var(--blue); transform: translateY(-1px); }
-.agendaNudge:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .agendaNudge { transition: none; } }

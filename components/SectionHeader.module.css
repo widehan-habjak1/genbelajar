@@ -1,0 +1,4 @@
+.head { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.title { line-height: 1.2; }
+.aside { flex-shrink: 0; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--status-blue-text); }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }

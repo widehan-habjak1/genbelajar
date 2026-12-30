@@ -59,7 +59,7 @@
 }
 
 /* Wadah sempit: jalur vertikal, teks di kanan titik */
-@container (max-width: 679px) {
+@container (max-width: 659px) {
   .canvas { height: auto; }
   .road { display: none; }
   .stop {

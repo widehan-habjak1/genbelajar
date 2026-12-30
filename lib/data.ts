@@ -88,7 +88,7 @@ export const courses: Course[] = [
   { id: "bindo", name: "Bahasa Indonesia", topic: "Teks Argumentasi", chapter: "Bab 2", lessons: 11, progress: 45, icon: "\uE8E2", tone: "orange", required: true, favorite: false },
   { id: "ppkn", name: "Pendidikan Pancasila", topic: "Hak & Kewajiban", chapter: "Bab 2", lessons: 10, progress: 30, icon: "\uE84F", tone: "green", required: true, favorite: false },
   { id: "agama", name: "Pendidikan Agama", topic: "Akhlak & Ibadah", chapter: "Bab 4", lessons: 9, progress: 84, icon: "\uE666", tone: "purple", required: true, favorite: true },
-  { id: "bing", name: "Bahasa Inggris", topic: "Reading & Writing", chapter: "Bab 3", lessons: 7, progress: 56, icon: "\uE894", tone: "blue", required: false, favorite: false },
+  { id: "bing", name: "Bahasa Inggris", topic: "Reading & Writing", chapter: "Bab 3", lessons: 7, progress: 60, icon: "\uE894", tone: "blue", required: false, favorite: false },
   { id: "info", name: "Informatika", topic: "Algoritma Dasar", chapter: "Bab 1", lessons: 10, progress: 22, icon: "\uE86F", tone: "orange", required: false, favorite: true },
 ];
 
@@ -156,23 +156,67 @@ export const statusLabel: Record<TaskStatus, string> = {
   terkumpul: "Terkumpul",
 };
 
-export const tasks: { id: string; title: string; shortTitle: string; subject: string; due: string; status: TaskStatus }[] = [
-  { id: "t1", title: "Esai Refleksi Pancasila", shortTitle: "Esai Refleksi Pancasila", subject: "Pendidikan Pancasila", due: "Besok · 23:59", status: "belum" },
-  { id: "t2", title: "Analisis Teks Argumentasi", shortTitle: "Analisis Teks", subject: "Bahasa Indonesia", due: "19 Des · 23:59", status: "dikerjakan" },
-  { id: "t3", title: "Latihan Persamaan Kuadrat", shortTitle: "Latihan Persamaan Kuadrat", subject: "Matematika", due: "20 Des · 20:00", status: "belum-mulai" },
-  { id: "t4", title: "Rangkuman Bab 4", shortTitle: "Rangkuman Bab 4", subject: "Pendidikan Agama", due: "22 Des · 23:59", status: "terkumpul" },
+/** `date` (YYYY-MM-DD) untuk urutan dan tanda di kalender, `due` untuk teks yang tampil. */
+export const tasks: { id: string; title: string; shortTitle: string; subject: string; date: string; due: string; status: TaskStatus; icon: string }[] = [
+  { id: "t1", title: "Esai Refleksi Pancasila", shortTitle: "Esai Refleksi Pancasila", subject: "Pendidikan Pancasila", date: "2026-12-21", due: "Hari ini, 23:59", status: "belum", icon: "\uE745" },
+  { id: "t2", title: "Analisis Teks Argumentasi", shortTitle: "Analisis Teks", subject: "Bahasa Indonesia", date: "2026-12-23", due: "Rabu, 23 Des, 23:59", status: "dikerjakan", icon: "\uE873" },
+  { id: "t3", title: "Laporan Hukum Newton", shortTitle: "Laporan Hukum Newton", subject: "Fisika", date: "2026-12-30", due: "Rabu, 30 Des, 23:59", status: "belum-mulai", icon: "\uEA4B" },
+  { id: "t4", title: "Latihan Rumus ABC", shortTitle: "Latihan Rumus ABC", subject: "Matematika", date: "2026-12-19", due: "Sabtu, 19 Des, 23:59", status: "terkumpul", icon: "\uE873" },
 ];
 
 export const exams = [
-  { day: 17, label: "17 Des", subject: "Matematika", detail: "09:00 · Ruang 2" },
-  { day: 19, label: "19 Des", subject: "Bahasa Indonesia", detail: "10:30 · Ruang 4" },
-  { day: 21, label: "21 Des", subject: "Informatika", detail: "08:00 · Lab Komputer" },
+  { date: "2026-12-26", label: "26 Des", title: "Kuis Matematika Bab 3", when: "Sabtu, 26 Des, 09:00", subject: "Matematika", detail: "09:00 · 20 soal, lewat eLecta" },
+  { date: "2027-01-04", label: "4 Jan", title: "Ujian Bahasa Inggris", when: "Senin, 4 Jan, 10:00", subject: "Bahasa Inggris", detail: "10:00 · 40 soal" },
+  { date: "2027-01-06", label: "6 Jan", title: "Praktik Pendidikan Agama", when: "Rabu, 6 Jan, 13:00", subject: "Pendidikan Agama", detail: "13:00 · Lewat Teams" },
 ];
 
-export const agenda: { time: string; title: string; detail: string; tone: Tone }[] = [
-  { time: "09:00", title: "Matematika", detail: "Persamaan Kuadrat", tone: "blue" },
-  { time: "13:00", title: "Pengumpulan tugas", detail: "PPKn · Refleksi", tone: "green" },
-  { time: "15:30", title: "Belajar mandiri", detail: "Bahasa Indonesia", tone: "orange" },
+/** Contoh "Hari ini", dipakai sebelum siswa mengunggah jadwal rombel. `online` memunculkan tombol Gabung. */
+export const agenda: { time: string; title: string; detail: string; tone: Tone; online?: boolean }[] = [
+  { time: "09:00", title: "Kelas Matematika", detail: "Teams, Bu Rina", tone: "blue", online: true },
+  { time: "13:00", title: "Tulis esai Pancasila", detail: "Kumpul sebelum 23:59", tone: "orange" },
+  { time: "15:30", title: "Belajar mandiri", detail: "Teks argumentasi", tone: "green" },
+];
+export const nextClasses = [
+  { date: "2026-12-22", day: "Sel", title: "Bahasa Inggris", detail: "10:00, Teams" },
+  { date: "2026-12-23", day: "Rab", title: "Sejarah Indonesia", detail: "09:00, Teams" },
+];
+
+export const announcements = [
+  { title: "Jadwal ujian akhir semester sudah keluar", when: "Hari ini, 07:30" },
+  { title: "Kelas Jumat, 25 Des diliburkan", when: "Kemarin" },
+  { title: "Batas unggah portofolio: 31 Desember", when: "18 Des" },
+];
+
+export const activities = [
+  { icon: "\uE86C", title: "Selesai: Jumlah dan hasil kali akar", when: "Kemarin, 20:14" },
+  { icon: "\uF04C", title: "Latihan Rumus ABC, benar 8 dari 10", when: "Kemarin, 19:40" },
+  { icon: "\uE745", title: "Catatan baru: Diskriminan", when: "Sabtu, 16:02" },
+];
+
+/** Mapel di kartu Progres belajar; angkanya dari `courses`. */
+export const progressCards: { courseId: string; tone: Tone }[] = [
+  { courseId: "mtk", tone: "blue" },
+  { courseId: "bindo", tone: "orange" },
+  { courseId: "ppkn", tone: "green" },
+  { courseId: "bing", tone: "purple" },
+];
+
+/** Fitur yang ada di desain tapi halamannya belum dibuat → /segera-hadir/[slug]. */
+export const comingSoon = [
+  { slug: "pengumuman", title: "Pengumuman", icon: "\uE7F4", text: "Nanti semua pengumuman dari Genju terkumpul di sini." },
+  { slug: "laporan-mingguan", title: "Laporan mingguan", icon: "\uE885", text: "Nanti kamu bisa melihat rangkuman progres belajar tiap minggu." },
+  { slug: "riwayat", title: "Riwayat belajar", icon: "\uE889", text: "Nanti semua aktivitas belajarmu tercatat di sini." },
+  { slug: "study-timer", title: "Study timer", icon: "\uE425", text: "Nanti kamu bisa mengatur waktu fokus dan istirahat dari sini." },
+  { slug: "nilai-rapor", title: "Nilai & rapor", icon: "\uE885", text: "Nanti nilai tugas, ujian, dan rapormu tampil di sini." },
+];
+
+export const quickAccess: { label: string; icon: string; href: string; external?: boolean }[] = [
+  { label: "Apotik Belajar", icon: "\uE3F3", href: "/apotik-belajar" },
+  { label: "Flashcard", icon: "\uE41D", href: "/apotik-belajar" },
+  { label: "eLecta LMS", icon: "\uE80C", href: externalLinks[0].href, external: externalLinks[0].external },
+  { label: "Teams", icon: "\uF233", href: TEAMS_URL, external: true },
+  { label: "Study timer", icon: "\uE425", href: "/segera-hadir/study-timer" },
+  { label: "Nilai & rapor", icon: "\uE885", href: "/segera-hadir/nilai-rapor" },
 ];
 
 export const learningTools: { id: string; category: string; title: string; desc: string; count: string; icon: string; tone: Tone }[] = [

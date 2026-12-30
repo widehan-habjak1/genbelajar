@@ -1,0 +1,19 @@
+/* Figma: Kalender belajar 119:257 */
+.card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: var(--space-card); }
+/* Tinggi 5 minggu disiapkan supaya kartu tidak meloncat saat tanggal terbaca di browser */
+.body { min-height: 226px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 40px);
+  justify-content: space-between;
+  row-gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.body > ol { margin-top: 2px; }
+.day, .weekday { display: grid; grid-auto-flow: column; place-content: center; height: 36px; border-radius: 18px; font-size: 13px; font-weight: 500; line-height: 1.45; }
+.weekday { color: var(--text-secondary); }
+.day { position: relative; background: var(--tone-bg, transparent); }
+.day[aria-current] { background: var(--action-primary); color: var(--action-on-primary); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; }

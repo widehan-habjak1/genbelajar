@@ -28,12 +28,12 @@ const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", 
 
 function MiniCalendar() {
   const [month, setMonth] = useState({ y: 2026, m: 11 }); // Desember 2026
-  const [selected, setSelected] = useState(17);
+  const [selected, setSelected] = useState(26);
 
   const firstDay = new Date(month.y, month.m, 1).getDay();
   const daysInMonth = new Date(month.y, month.m + 1, 0).getDate();
-  const isExamMonth = month.y === 2026 && month.m === 11;
-  const examDays = new Set(isExamMonth ? exams.map((e) => e.day) : []);
+  const monthKey = `${month.y}-${String(month.m + 1).padStart(2, "0")}`;
+  const examDays = new Set(exams.filter((e) => e.date.startsWith(monthKey)).map((e) => Number(e.date.slice(8))));
 
   const shift = (d: number) =>
     setMonth(({ y, m }) => {
