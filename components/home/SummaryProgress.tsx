@@ -9,7 +9,7 @@ export type SummaryMode = "teks" | "pdf" | "tugas" | "youtube";
 export type Progress = {
   step: StepId;
   startedAt: number;
-  pdf?: { page: number; total: number };
+  pdf?: { page: number; total: number; photo?: boolean };
   title: string;
   headings: string[];
 };
@@ -62,7 +62,7 @@ export default function SummaryProgress({ mode, progress }: { mode: SummaryMode;
       <ol className={styles.steps}>
         {steps.map((id, i) => {
           const state = i < current ? "done" : i === current ? "active" : "todo";
-          const detail = id === "read" && progress.pdf ? `halaman ${progress.pdf.page}/${progress.pdf.total}` : null;
+          const detail = id === "read" && progress.pdf ? `${progress.pdf.photo ? "halaman bergambar" : "halaman"} ${progress.pdf.page}/${progress.pdf.total}` : null;
           return (
             <li key={id} className={styles.step} data-state={state} aria-current={state === "active" ? "step" : undefined}>
               <span className={styles.dot} aria-hidden="true">

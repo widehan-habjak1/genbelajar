@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { briefing, courses, isOpen, juiSuggestions } from "@/lib/data";
 import { useSavedNotes, type SavedNote } from "@/lib/notes";
+import type { extractPdf, PdfProgress } from "@/lib/pdfText";
 import { profileDigest, useProfile, useSchedule } from "@/lib/profile";
 import { useTasks } from "@/lib/tasks";
 import styles from "./JuiCard.module.css";
@@ -15,12 +16,13 @@ import SummaryProgress, { STEPS, type Progress, type StepId, type SummaryMode } 
 type Mode = "tanya" | SummaryMode;
 type Status = { kind: "idle" } | { kind: "loading" } | { kind: "done"; note: SavedNote } | { kind: "error"; message: string };
 
-const MAX_PDF = 50 * 1024 * 1024; // dibaca di browser, yang dikirim cuma teks dan foto halaman bergambar
 const MAX_PDF_UPLOAD = 4 * 1024 * 1024; // cadangan kalau browser gagal membaca PDF; batas body Vercel 4,5 MB
 const folderName = (n: SavedNote) => courses.find((c) => c.id === n.folderId)?.name ?? n.folderName ?? "Lainnya";
 const newNoteId = () => `ai-${Date.now().toString(36)}`;
 const nowMs = () => Date.now();
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+type PdfJob = { file: File; result: ReturnType<typeof extractPdf>; last: PdfProgress | null; stop: AbortController };
 
 type StreamEvent =
   | { t: "stage"; stage: "search" | "write" }
@@ -89,6 +91,7 @@ export default function JuiCard() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [runMode, setRunMode] = useState<SummaryMode>("teks");
   const fileRef = useRef<HTMLInputElement>(null);
+  const pdfJob = useRef<PdfJob | null>(null);
   const pdfButtonRef = useRef<HTMLButtonElement>(null);
   const urlRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -107,7 +110,34 @@ export default function JuiCard() {
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  /** PDF mulai dibaca begitu dipilih, jadi biasanya sudah siap saat siswa menekan Rangkum. */
+  const readPdf = (f: File) => {
+    if (pdfJob.current?.file === f) return pdfJob.current;
+    pdfJob.current?.stop.abort();
+    const stop = new AbortController();
+    const job: PdfJob = {
+      file: f,
+      last: null,
+      stop,
+      result: import("@/lib/pdfText").then((m) =>
+        m.extractPdf(
+          f,
+          (pdf) => {
+            job.last = pdf;
+            setProgress((p) => (p ? { ...p, pdf } : p));
+          },
+          stop.signal,
+        ),
+      ),
+    };
+    job.result.catch(() => {}); // galatnya ditampilkan saat dikirim
+    pdfJob.current = job;
+    return job;
+  };
+
   const clear = () => {
+    pdfJob.current?.stop.abort();
+    pdfJob.current = null;
     setMode("tanya");
     setFile(null);
     setTaskId(null);
@@ -122,16 +152,19 @@ export default function JuiCard() {
     setMode(m);
     setStatus({ kind: "idle" });
     if (m === "teks") textRef.current?.focus();
-    if (m === "pdf") fileRef.current?.click();
+    if (m === "pdf") {
+      fileRef.current?.click();
+      void import("@/lib/pdfText").then((m) => m.loadPdfjs()).catch(() => {}); // siapkan sambil siswa memilih file
+    }
     if (m === "youtube") requestAnimationFrame(() => urlRef.current?.focus());
   };
 
   const onFile = (f: File | undefined) => {
     if (!f) return clear();
     if (f.type !== "application/pdf") return setStatus({ kind: "error", message: "File harus berformat PDF." });
-    if (f.size > MAX_PDF) return setStatus({ kind: "error", message: "PDF terlalu besar, maksimal 50 MB." });
     setStatus({ kind: "idle" });
     setFile(f);
+    readPdf(f);
   };
 
   /** Pil saran: isi input dengan awalan pertanyaan, siswa tinggal melengkapi. */
@@ -173,8 +206,10 @@ export default function JuiCard() {
     setStatus({ kind: "loading" });
     try {
       if (file) {
-        const { extractPdf } = await import("@/lib/pdfText");
-        const pdf = await extractPdf(file, (page, total) => setProgress((p) => (p ? { ...p, pdf: { page, total } } : p))).catch((err: unknown) => {
+        const job = readPdf(file);
+        if (job.last) setProgress((p) => (p ? { ...p, pdf: job.last! } : p));
+        const pdf = await job.result.catch((err: unknown) => {
+          pdfJob.current = null; // supaya bisa dicoba lagi
           const kind = err instanceof Error ? err.name : "";
           if (kind === "PasswordException") throw new Error("PDF ini dikunci dengan kata sandi. Buka kuncinya dulu, lalu unggah lagi.");
           if (kind === "InvalidPDFException") throw new Error("PDF ini rusak atau unduhannya belum selesai. Unduh ulang dari eLecta, lalu coba lagi.");
